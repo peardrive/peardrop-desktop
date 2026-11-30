@@ -22,7 +22,7 @@ No accounts, no cloud, no size limits. Drop a file in, send the link, and it goe
 - **Peer to peer.** Transfers run over [Hyperswarm](https://github.com/holepunchto/hyperswarm) and [Hyperdrive](https://github.com/holepunchto/hyperdrive) and punch through NATs, so nothing is uploaded to a server.
 - **Runs in the background.** Closing the window keeps PearDrop in the tray (menu bar on macOS), so shares stay reachable.
 - **Live network panel** with connection state and inbound/outbound speed.
-- **11 themes**, or follow the system light/dark setting.
+- **Multiple themes**, or follow the system light/dark setting.
 
 ## Contents
 
@@ -50,9 +50,7 @@ Installers for every platform are on the **[Releases page](https://github.com/pe
 | | `PearDrop-<version>-linux-<arch>.deb` | `sudo apt install ./PearDrop-*.deb` |
 
 > [!NOTE]
-> The macOS builds are signed by Peardrive LLC and notarized by Apple, so they open without a warning.
-> The Windows and Linux builds aren't code-signed yet.
-> - **Windows SmartScreen:** the first time, Windows says it protected your PC. Click *More info → Run anyway*.
+> If Windows SmartScreen warns about the installer, click *More info → Run anyway*.
 
 Once it opens, PearDrop connects to the public Hyperswarm DHT by itself. You don't need to set anything up.
 
@@ -62,7 +60,7 @@ Once it opens, PearDrop connects to the public Hyperswarm DHT by itself. You don
 
 ### Prerequisites
 
-- **Node.js 20 LTS or newer**, with npm
+- **Node.js 22.12 or newer**, with npm
 - **Git**
 
 You don't need a C/C++ toolchain. The native P2P modules (`sodium-native`, `udx-native`, `rocksdb-native`) come with prebuilt binaries.
@@ -75,6 +73,8 @@ cd peardrop-desktop
 npm install
 npm run app        # builds, then starts PearDrop on the public DHT
 ```
+
+For hot reload and an isolated local network, start the bootstrapper with `npm run bootstrap` in one terminal and the app with `npm run dev` in another; see [Local test network](#-local-test-network).
 
 `npm install` also downloads the Electron binary (a `postinstall` step makes sure it's complete). If that download fails or stalls, try a mirror:
 
@@ -250,7 +250,7 @@ The npm scripts use [`cross-env`](https://github.com/kentcdodds/cross-env), so t
 └── profiles/<name>/          # same layout, one folder per PEARDROP_PROFILE
 ```
 
-Data from versions before 0.29 (`~/peardrop`) is migrated automatically on first launch.
+Data stored under the legacy `~/peardrop` path is migrated automatically on first launch.
 
 ---
 
@@ -273,7 +273,7 @@ Built with Electron, electron-vite, React, TypeScript, Tailwind CSS and Zustand 
 
 ## 🤝 Contributing
 
-Bug reports and pull requests are welcome. Work targets `develop` and needs a changeset (`npx changeset`); before opening a PR, run `npm run verify`. For networking changes, also test with the [two-peer local setup](#two-peers-on-one-machine). The branch, release and changelog flow is described in [RELEASING.md](RELEASING.md).
+Bug reports and pull requests are welcome. Work targets `develop` and needs a changeset (`npx changeset`); before opening a PR, run `npm run verify`. For networking changes, also test with the [two-peer local setup](#two-peers-on-one-machine). [CONTRIBUTING.md](CONTRIBUTING.md) walks through adding a feature from issue to merged PR, and [RELEASING.md](RELEASING.md) covers the branch, release and changelog flow.
 
 ## ⚖️ License
 
