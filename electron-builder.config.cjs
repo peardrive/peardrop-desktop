@@ -32,7 +32,9 @@ module.exports = {
   // Hyperswarm/corestore pull in sodium-native, udx-native, rocksdb-native …
   // which load prebuilt .node binaries at runtime. Those cannot be read from
   // inside an asar archive.
-  asarUnpack: ['**/node_modules/**/*.node', '**/node_modules/**/prebuilds/**'],
+  // sharp's platform package keeps shared libraries next to its .node binary,
+  // so the whole package has to live outside the asar, not just the .node.
+  asarUnpack: ['**/node_modules/**/*.node', '**/node_modules/**/prebuilds/**', '**/node_modules/sharp/**', '**/node_modules/@img/**'],
   icon: identity.icon,
   protocols: [{ name: `${identity.productName} link`, schemes: [identity.linkScheme] }],
   extraMetadata: {

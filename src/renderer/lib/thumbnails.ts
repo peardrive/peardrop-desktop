@@ -1,33 +1,44 @@
 /**
- * Thumbnail service for local files.
+ * Thumbnail service for local files, keyed by size bucket and path.
  *
- * - Images: main returns a file:// URL (instant, no decode here).
+ * - Images: main generates a small WebP in memory (`small` for rows, cards
+ *   and the folder modal, `large` for grid tiles) and returns a data: URL.
+ *   The full-size original is never loaded here. Not persisted: main's cache
+ *   makes them cheap to fetch again.
  * - Videos: a poster frame is grabbed with a hidden <video> + canvas, skipping
- *   black leader frames; at most 2 decodes run at once.
+ *   black leader frames; at most 2 decodes run at once. Posters are persisted
+ *   in localStorage, so they survive restarts without re-decoding videos.
  * - Everything else: no preview (the category icon is shown) — OS shell icons
  *   are deliberately not used, they clash with the app's icon language.
- *
- * Results are cached in memory and (successes only) in localStorage, so
- * thumbnails survive restarts without re-decoding videos.
  */
+import type { ThumbnailSize } from '@shared/ipc'
 import { api } from '../services/client'
 import { isVideoFile } from './file-types'
 
-// v5: posters grew from 112px to 224px for the grid tiles (old ones are regenerated).
-const STORAGE_KEY = 'peardrop.thumbcache.v5'
+// v6: keys became `${size}:${path}`, and only video posters are persisted.
+const STORAGE_KEY = 'peardrop.thumbcache.v6'
+const OLD_STORAGE_KEYS = ['peardrop.thumbcache.v5']
 const MAX_PERSISTED = 150
 const VIDEO_CONCURRENCY = 2
 const VIDEO_TIMEOUT_MS = 25000
 
 const cache = new Map<string, string | null>()
 const pending = new Map<string, Promise<string | null>>()
+/** Keys whose value is a video poster: the only ones written to localStorage. */
+const persisted = new Set<string>()
 let persistTimer: ReturnType<typeof setTimeout> | null = null
+
+const keyOf = (path: string, size: ThumbnailSize) => `${size}:${path}`
 
 ;(function loadPersisted() {
   try {
+    for (const old of OLD_STORAGE_KEYS) localStorage.removeItem(old)
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return
-    for (const [k, v] of Object.entries(JSON.parse(raw) as Record<string, string>)) cache.set(k, v)
+    for (const [k, v] of Object.entries(JSON.parse(raw) as Record<string, string>)) {
+      cache.set(k, v)
+      persisted.add(k)
+    }
   } catch {
     /* ignore */
   }
@@ -38,8 +49,7 @@ function persistSoon() {
   persistTimer = setTimeout(() => {
     persistTimer = null
     try {
-      // Only small data: URLs (video posters) are worth persisting; file:// URLs are free to recompute.
-      const entries = [...cache.entries()].filter(([, v]) => v && v.startsWith('data:')).slice(-MAX_PERSISTED)
+      const entries = [...cache.entries()].filter(([k, v]) => v && persisted.has(k)).slice(-MAX_PERSISTED)
       localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)))
     } catch {
       /* quota */
@@ -170,38 +180,44 @@ function grabVideoFrame(path: string): Promise<string> {
 // ── public API ────────────────────────────────────────────────────────────
 
 /** Cached thumbnail (sync), `undefined` when not resolved yet. */
-export function peekThumbnail(path: string): string | null | undefined {
-  return cache.get(path)
+export function peekThumbnail(path: string, size: ThumbnailSize = 'small'): string | null | undefined {
+  return cache.get(keyOf(path, size))
 }
 
 /** Resolve a preview URL for a local file, or null when there is none. */
-export function loadThumbnail(path: string, name?: string): Promise<string | null> {
-  if (cache.has(path)) return Promise.resolve(cache.get(path)!)
-  const inflight = pending.get(path)
+export function loadThumbnail(path: string, name?: string, size: ThumbnailSize = 'small'): Promise<string | null> {
+  const key = keyOf(path, size)
+  if (cache.has(key)) return Promise.resolve(cache.get(key)!)
+  const inflight = pending.get(key)
   if (inflight) return inflight
+  const video = isVideoFile(name ?? path)
   const p = (async () => {
     let src: string | null = null
     try {
-      if (isVideoFile(name ?? path)) src = await queueVideo(path)
+      if (video) src = await queueVideo(path)
       else {
-        const res = await api().files.thumbnail(path)
+        const res = await api().files.thumbnail(path, size)
         src = res.kind === 'image' ? res.src : null
       }
     } catch {
       src = null
     }
     // Failures are not cached across restarts: a cold-start timeout should get another try.
-    cache.set(path, src)
-    pending.delete(path)
-    if (src) persistSoon()
+    cache.set(key, src)
+    pending.delete(key)
+    if (src && video) {
+      persisted.add(key)
+      persistSoon()
+    }
     return src
   })()
-  pending.set(path, p)
+  pending.set(key, p)
   return p
 }
 
 /** Forget a broken preview (e.g. the image failed to decode). */
-export function invalidateThumbnail(path: string) {
-  cache.set(path, null)
-  persistSoon()
+export function invalidateThumbnail(path: string, size: ThumbnailSize = 'small') {
+  const key = keyOf(path, size)
+  cache.set(key, null)
+  if (persisted.delete(key)) persistSoon()
 }

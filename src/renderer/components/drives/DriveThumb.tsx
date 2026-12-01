@@ -23,16 +23,18 @@ export interface DriveThumbProps {
 export function DriveThumb({ drive, title, size = 40, fill, className }: DriveThumbProps) {
   const group = isGroup(drive)
   const file = !group ? drive.files[0] : undefined
-  const { src, onError } = useThumbnail(file?.path, file?.name ?? title)
+  // Grid tiles are large; rows and expanded cards are small.
+  const { src, onError, ref } = useThumbnail(file?.path, file?.name ?? title, fill ? 'large' : 'small')
   return (
     <div
+      ref={ref}
       className={cn('flex shrink-0 items-center justify-center overflow-hidden rounded-[9px]', src ? 'bg-black/30' : '', fill && 'aspect-square w-full', className)}
       style={fill ? undefined : { width: size, height: size }}
     >
       {group ? (
         <FolderGlyph className={fill ? 'h-[56%] w-[56%]' : 'h-[78%] w-[78%]'} />
       ) : src ? (
-        <img src={src} alt="" draggable={false} onError={onError} className="h-full w-full object-cover" />
+        <img src={src} alt="" draggable={false} loading="lazy" decoding="async" onError={onError} className="h-full w-full object-cover" />
       ) : (
         <FileTypeIcon name={file?.name ?? drive.name} className={fill ? 'h-[46%] w-[46%]' : 'h-[70%] w-[70%]'} />
       )}

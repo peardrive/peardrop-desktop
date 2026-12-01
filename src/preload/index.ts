@@ -41,7 +41,7 @@ const api: PeardropApi = {
     open: (p) => invoke('files:open', p),
     reveal: (p) => invoke('files:reveal', p),
     openDownloads: () => invoke('files:open-downloads'),
-    thumbnail: (p) => invoke('files:thumbnail', p),
+    thumbnail: (p, size) => invoke('files:thumbnail', p, size),
     pick: () => invoke('files:pick'),
     // Electron ≥29 removed File.path in favour of webUtils.getPathForFile.
     pathForFile: (file) => {

@@ -27,6 +27,9 @@ import type {
   TransferEvent
 } from './transfer'
 
+/** Thumbnail bucket: `small` for rows, cards and the folder modal; `large` for grid tiles. */
+export type ThumbnailSize = 'small' | 'large'
+
 export type ThumbnailResult = { kind: 'image' | 'icon'; src: string } | { kind: 'none'; src: null }
 
 export interface OpenPathResult extends SimpleResult {
@@ -84,7 +87,7 @@ export interface IpcInvokeMap {
   'files:open': { args: [path: string]; result: OpenPathResult }
   'files:reveal': { args: [path: string]; result: SimpleResult }
   'files:open-downloads': { args: []; result: SimpleResult }
-  'files:thumbnail': { args: [path: string]; result: ThumbnailResult }
+  'files:thumbnail': { args: [path: string, size?: ThumbnailSize]; result: ThumbnailResult }
   'files:pick': { args: []; result: string[] }
   // receive queue (links waiting for their sender)
   'receive:list': { args: []; result: ReceiveTask[] }
@@ -166,7 +169,7 @@ export interface PeardropApi {
     open(path: string): Promise<OpenPathResult>
     reveal(path: string): Promise<SimpleResult>
     openDownloads(): Promise<SimpleResult>
-    thumbnail(path: string): Promise<ThumbnailResult>
+    thumbnail(path: string, size?: ThumbnailSize): Promise<ThumbnailResult>
     /** Native multi-select file/folder picker. */
     pick(): Promise<string[]>
     /** Absolute path of a dropped/picked DOM File (Electron-only). */
