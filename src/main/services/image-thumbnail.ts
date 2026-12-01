@@ -29,6 +29,11 @@ export const MAX_CONCURRENT = 2
 /** Refuse decompression bombs and absurd panoramas. */
 const MAX_INPUT_PIXELS = 100_000_000
 
+// libvips' own operation cache keeps decoded source images around: with it
+// on, 40 heavy photos pushed the process past 1.4 GB; off, it stays ~160 MB.
+// Our cache holds the small WebPs, which is all that is worth keeping.
+sharp.cache(false)
+
 const cache = new Map<string, string | null>()
 const inflight = new Map<string, Promise<string | null>>()
 
@@ -54,6 +59,25 @@ function remember(key: string, value: string | null): void {
   while (cache.size > MAX_ENTRIES) cache.delete(cache.keys().next().value as string)
 }
 
+/**
+ * SVGs bigger than this get the icon. Rendering cost follows the number of
+ * shapes, not the pixel size: a 10 MB SVG took ~60 s and ~680 MB. Real
+ * logos and icons are a few KB to a few hundred KB.
+ */
+const MAX_SVG_BYTES = 2 * 1024 * 1024
+
+/**
+ * Render density for an SVG: just enough for its short side to fill the
+ * thumbnail. A fixed 300 dpi rendered a 4000×3000 SVG at 208 MP (over the
+ * pixel limit, so it showed the icon) and a 40×30 icon at only 167×125.
+ */
+async function svgDensity(filePath: string, px: number): Promise<number> {
+  const { width = 0, height = 0 } = await sharp(filePath, { limitInputPixels: false }).metadata()
+  const short = Math.min(width, height)
+  if (!short) return 300
+  return Math.min(2400, Math.max(1, Math.ceil((72 * px) / short)))
+}
+
 async function generate(filePath: string, px: number, isSvg: boolean): Promise<string | null> {
   try {
     const buffer = await sharp(filePath, {
@@ -61,7 +85,7 @@ async function generate(filePath: string, px: number, isSvg: boolean): Promise<s
       limitInputPixels: MAX_INPUT_PIXELS,
       animated: false,
       pages: 1,
-      ...(isSvg ? { density: 300 } : {})
+      ...(isSvg ? { density: await svgDensity(filePath, px) } : {})
     })
       .rotate()
       .resize({ width: px, height: px, fit: 'cover', position: 'centre', withoutEnlargement: true })
@@ -88,6 +112,7 @@ export async function createImageThumbnail(filePath: string, size: ThumbnailSize
 
     const st = await fs.stat(filePath)
     if (!st.isFile()) return null
+    if (ext === '.svg' && st.size > MAX_SVG_BYTES) return null
 
     // A replaced file has a new mtime or size, so it never matches an old entry.
     const key = `${size}|${path.normalize(filePath)}|${st.mtimeMs}|${st.size}`

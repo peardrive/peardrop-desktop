@@ -99,6 +99,29 @@ test('transparency survives and EXIF orientation is applied', async () => {
   expect(px(96, 180)).toBeLessThan(60)
 })
 
+test('SVGs render sharp when small and do not trip the pixel limit when large', async () => {
+  for (const [w, h] of [
+    [40, 30],
+    [4000, 3000]
+  ]) {
+    const file = path.join(dir, `v${w}.svg`)
+    fs.writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#c84"/></svg>`)
+    for (const size of ['small', 'large'] as const) {
+      const url = await createImageThumbnail(file, size)
+      expect(url).toMatch(/^data:image\/webp;base64,/)
+      const meta = await decode(url!)
+      expect([meta.width, meta.height]).toEqual([THUMBNAIL_PX[size], THUMBNAIL_PX[size]])
+    }
+  }
+
+  // A huge SVG costs seconds and hundreds of MB to render: it gets the icon.
+  const huge = path.join(dir, 'huge.svg')
+  const shapes = '<circle cx="5" cy="5" r="3"/>'.repeat(80_000)
+  fs.writeFileSync(huge, `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">${shapes}</svg>`)
+  expect(fs.statSync(huge).size).toBeGreaterThan(2 * 1024 * 1024)
+  expect(await createImageThumbnail(huge, 'small')).toBeNull()
+})
+
 test('concurrent requests for one file share a job, and the queue stays capped', async () => {
   const file = await photo()
   const same = await Promise.all(Array.from({ length: 8 }, () => createImageThumbnail(file, 'small')))
