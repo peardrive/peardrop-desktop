@@ -27,8 +27,11 @@ import type {
   TransferEvent
 } from './transfer'
 
-/** Thumbnail bucket: `small` for rows, cards and the folder modal; `large` for grid tiles. */
-export type ThumbnailSize = 'small' | 'large'
+/**
+ * Thumbnail bucket: `row` for compact 28–36 px rows, `small` for cards and the
+ * folder modal, `large` for grid tiles.
+ */
+export type ThumbnailSize = 'row' | 'small' | 'large'
 
 export type ThumbnailResult = { kind: 'image' | 'icon'; src: string } | { kind: 'none'; src: null }
 

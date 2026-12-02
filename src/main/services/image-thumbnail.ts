@@ -15,6 +15,7 @@ import sharp from 'sharp'
 import type { ThumbnailSize } from '@shared/ipc'
 
 export const THUMBNAIL_PX: Record<ThumbnailSize, number> = {
+  row: 96,
   small: 192,
   large: 512
 }

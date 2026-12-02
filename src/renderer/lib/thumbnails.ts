@@ -22,7 +22,16 @@ const MAX_PERSISTED = 150
 const VIDEO_CONCURRENCY = 2
 const VIDEO_TIMEOUT_MS = 25000
 
+/**
+ * Bound the cache so a long session over a big folder cannot keep every
+ * preview string alive. Main's LRU makes an evicted image cheap to fetch again.
+ */
+export const MAX_CACHE_ENTRIES = 400
+/** Approximate byte budget (strings are counted in UTF-16 code units). */
+export const MAX_CACHE_CHARS = 24 * 1024 * 1024
+
 const cache = new Map<string, string | null>()
+let cacheChars = 0
 const pending = new Map<string, Promise<string | null>>()
 /** Keys whose value is a video poster: the only ones written to localStorage. */
 const persisted = new Set<string>()
@@ -30,13 +39,29 @@ let persistTimer: ReturnType<typeof setTimeout> | null = null
 
 const keyOf = (path: string, size: ThumbnailSize) => `${size}:${path}`
 
+/** Insert/refresh a key (Map order is the LRU order) and enforce both caps. */
+function cacheSet(key: string, value: string | null): void {
+  if (cache.has(key)) {
+    cacheChars -= cache.get(key)?.length ?? 0
+    cache.delete(key)
+  }
+  cache.set(key, value)
+  cacheChars += value?.length ?? 0
+  while (cache.size > MAX_CACHE_ENTRIES || cacheChars > MAX_CACHE_CHARS) {
+    const oldest = cache.keys().next().value as string | undefined
+    if (oldest === undefined) break
+    cacheChars -= cache.get(oldest)?.length ?? 0
+    cache.delete(oldest)
+  }
+}
+
 ;(function loadPersisted() {
   try {
     for (const old of OLD_STORAGE_KEYS) localStorage.removeItem(old)
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return
     for (const [k, v] of Object.entries(JSON.parse(raw) as Record<string, string>)) {
-      cache.set(k, v)
+      cacheSet(k, v)
       persisted.add(k)
     }
   } catch {
@@ -179,15 +204,21 @@ function grabVideoFrame(path: string): Promise<string> {
 
 // ── public API ────────────────────────────────────────────────────────────
 
-/** Cached thumbnail (sync), `undefined` when not resolved yet. */
+/** Cached thumbnail (sync), `undefined` when not resolved yet. Refreshes LRU order. */
 export function peekThumbnail(path: string, size: ThumbnailSize = 'small'): string | null | undefined {
-  return cache.get(keyOf(path, size))
+  const key = keyOf(path, size)
+  const value = cache.get(key)
+  if (value === undefined) return undefined
+  cache.delete(key)
+  cache.set(key, value)
+  return value
 }
 
 /** Resolve a preview URL for a local file, or null when there is none. */
 export function loadThumbnail(path: string, name?: string, size: ThumbnailSize = 'small'): Promise<string | null> {
   const key = keyOf(path, size)
-  if (cache.has(key)) return Promise.resolve(cache.get(key)!)
+  const cached = peekThumbnail(path, size)
+  if (cached !== undefined) return Promise.resolve(cached)
   const inflight = pending.get(key)
   if (inflight) return inflight
   const video = isVideoFile(name ?? path)
@@ -203,7 +234,7 @@ export function loadThumbnail(path: string, name?: string, size: ThumbnailSize =
       src = null
     }
     // Failures are not cached across restarts: a cold-start timeout should get another try.
-    cache.set(key, src)
+    cacheSet(key, src)
     pending.delete(key)
     if (src && video) {
       persisted.add(key)
@@ -218,6 +249,17 @@ export function loadThumbnail(path: string, name?: string, size: ThumbnailSize =
 /** Forget a broken preview (e.g. the image failed to decode). */
 export function invalidateThumbnail(path: string, size: ThumbnailSize = 'small') {
   const key = keyOf(path, size)
-  cache.set(key, null)
+  cacheSet(key, null)
   if (persisted.delete(key)) persistSoon()
+}
+
+/** For tests and diagnostics: the in-memory cache's current footprint. */
+export const __testing = {
+  reset(): void {
+    cache.clear()
+    cacheChars = 0
+    pending.clear()
+    persisted.clear()
+  },
+  stats: (): { entries: number; chars: number } => ({ entries: cache.size, chars: cacheChars })
 }

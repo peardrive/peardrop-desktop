@@ -32,7 +32,7 @@ const decode = (dataUrl: string) => sharp(Buffer.from(dataUrl.split(',')[1], 'ba
 
 test('a large image becomes a small square WebP data URL in each bucket', async () => {
   const file = await photo()
-  for (const size of ['small', 'large'] as const) {
+  for (const size of ['row', 'small', 'large'] as const) {
     const url = await createImageThumbnail(file, size)
     expect(url).toMatch(/^data:image\/webp;base64,/)
     const meta = await decode(url!)
@@ -106,7 +106,7 @@ test('SVGs render sharp when small and do not trip the pixel limit when large', 
   ]) {
     const file = path.join(dir, `v${w}.svg`)
     fs.writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#c84"/></svg>`)
-    for (const size of ['small', 'large'] as const) {
+    for (const size of ['row', 'small', 'large'] as const) {
       const url = await createImageThumbnail(file, size)
       expect(url).toMatch(/^data:image\/webp;base64,/)
       const meta = await decode(url!)
