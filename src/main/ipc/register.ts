@@ -113,7 +113,7 @@ export function registerIpc(d: IpcDeps): void {
     const err = await shell.openPath(d.paths.downloadsDir)
     return err ? { success: false, error: err } : { success: true }
   })
-  handle('files:thumbnail', (p) => thumbnailFor(p))
+  handle('files:thumbnail', (p, size) => thumbnailFor(p, size === 'large' || size === 'row' ? size : 'small'))
   handle('files:pick', async () => {
     const win = d.getWindow()
     const opts: Electron.OpenDialogOptions = {
