@@ -7,6 +7,7 @@
  * multi-share batch keeps its rows in the Send modal so every link can be
  * copied.
  */
+import { cleanShareName, DEFAULT_GROUP_NAME } from '@shared/share-name'
 import type { ShareSource } from '@shared/transfer'
 import type { DriveView } from '../lib/drive-model'
 import { api, pathForFile } from '../services/client'
@@ -80,7 +81,9 @@ export async function startShare(): Promise<void> {
   // Snapshot: the user may stage new files while this build runs.
   const files = stagedStore().files.slice()
   if (!files.length) return
-  const name = files.length === 1 ? files[0].name : 'Folder'
+  const typed = stagedStore().name
+  // One item keeps its own name; several take the typed name, or "Folder".
+  const name = files.length === 1 ? files[0].name : cleanShareName(typed) || DEFAULT_GROUP_NAME
   const jobId = jobsStore().begin({
     name,
     bytesTotal: files.reduce((n, f) => n + (f.size || 0), 0),
@@ -102,15 +105,22 @@ export async function startShare(): Promise<void> {
       }
     } else {
       jobsStore().fail(jobId)
-      if (!stagedStore().files.length) stagedStore().setFiles(files)
+      restoreStaged(files, typed)
       if (result.cancelled) toast.info('Share cancelled')
       else toast.error(result.error || 'Share failed')
     }
   } catch (err) {
     jobsStore().fail(jobId)
-    if (!stagedStore().files.length) stagedStore().setFiles(files)
+    restoreStaged(files, typed)
     toast.error(`Share failed: ${(err as Error).message}`)
   }
+}
+
+/** Put a failed share's files (and the name typed for it) back, unless new ones were staged. */
+function restoreStaged(files: ShareSource[], name: string): void {
+  if (stagedStore().files.length) return
+  stagedStore().setFiles(files)
+  stagedStore().setName(name)
 }
 
 /** Cancel one build (its startShare call then resolves as cancelled). */
@@ -143,7 +153,8 @@ export async function reshare(drive: DriveView): Promise<void> {
   toast.info(present.length < files.length ? `Re-sharing ${present.length} of ${files.length} files…` : 'Re-sharing…')
   const result = await api().transfers.share({
     sources: present.map((f) => ({ name: f.name, path: f.path!, size: f.size, type: 'file' as const })),
-    name: present.length === 1 ? present[0].name : 'Folder'
+    // A group keeps the name it was shared under.
+    name: present.length === 1 ? present[0].name : cleanShareName(drive.name) || DEFAULT_GROUP_NAME
   })
   if (!result.success) return void toast.error(result.error || 'Could not re-share')
   // Drop the dead row only once the new share exists.
