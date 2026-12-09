@@ -6,7 +6,10 @@ import type { ShareSource } from '@shared/transfer'
 
 interface StagedState {
   files: ShareSource[]
+  /** What the user typed as the share's name (2+ items only); '' = default. */
+  name: string
   loading: boolean
+  setName(name: string): void
   setFiles(files: ShareSource[]): void
   addFiles(files: ShareSource[]): void
   removeAt(index: number): void
@@ -16,7 +19,9 @@ interface StagedState {
 
 export const useStagedFilesStore = create<StagedState>((set, get) => ({
   files: [],
+  name: '',
   loading: false,
+  setName: (name) => set({ name }),
   setFiles: (files) => set({ files }),
   addFiles(files) {
     // Newest on top, so what was just dropped is the first thing in the list.
@@ -26,7 +31,7 @@ export const useStagedFilesStore = create<StagedState>((set, get) => ({
     if (fresh.length) set({ files: [...fresh, ...get().files] })
   },
   removeAt: (index) => set({ files: get().files.filter((_, i) => i !== index) }),
-  clear: () => set({ files: [] }),
+  clear: () => set({ files: [], name: '' }),
   setLoading: (loading) => set({ loading })
 }))
 

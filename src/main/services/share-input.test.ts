@@ -38,6 +38,20 @@ describe('flattenShareSources', () => {
     expect(many).toMatchObject({ name: 'Folder', totalBytes: 3, clientJobId: 'job1' })
   })
 
+  it('uses the name typed for several items, cleaned, and leaves a single item alone', () => {
+    const two = [
+      { name: 'a', path: abs('a'), size: 1, type: 'file' as const },
+      { name: 'b', path: abs('b'), size: 2, type: 'file' as const }
+    ]
+    expect(buildShareInput(two, { name: '  Holiday   2026 ' }).name).toBe('Holiday 2026')
+    expect(buildShareInput(two, { name: '‮evil\u0000' }).name).toBe('evil')
+    expect(buildShareInput(two, { name: '   ' }).name).toBe('Folder')
+    expect(buildShareInput(two, { name: 'x'.repeat(500) }).name).toHaveLength(80)
+
+    const long = 'y'.repeat(150) + '.mp4'
+    expect(buildShareInput([{ name: long, path: abs(long), size: 1, type: 'file' }], { name: long }).name).toBe(long)
+  })
+
   it('refuses an empty folder', () => {
     expect(() => buildShareInput([{ name: 'e', path: abs('e'), size: 0, type: 'folder', contents: [] }], {})).toThrow(EmptyShareError)
   })
