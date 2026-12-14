@@ -4,17 +4,21 @@
  *
  * @example <StagedFileList />
  */
+import { DEFAULT_GROUP_NAME, SHARE_NAME_MAX } from '@shared/share-name'
 import { startShare } from '../../controllers/share'
 import { formatBytes, plural } from '../../lib/format'
 import { useStagedFilesStore } from '../../stores/staged-files-store'
 import { Button } from '../../components/ui/Button'
 import { FileTypeIcon, FolderGlyph } from '../../components/ui/FileTypeIcon'
 import { IconButton } from '../../components/ui/IconButton'
+import { TextField } from '../../components/ui/TextField'
 
 export function StagedFileList() {
   const files = useStagedFilesStore((s) => s.files)
   const removeAt = useStagedFilesStore((s) => s.removeAt)
   const clear = useStagedFilesStore((s) => s.clear)
+  const name = useStagedFilesStore((s) => s.name)
+  const setName = useStagedFilesStore((s) => s.setName)
   const total = files.reduce((n, f) => n + (f.size || 0), 0)
   const count = files.reduce((n, f) => n + (f.type === 'folder' ? f.fileCount || 0 : 1), 0)
 
@@ -45,6 +49,22 @@ export function StagedFileList() {
           </li>
         ))}
       </ul>
+      {files.length > 1 && (
+        <label className="mt-3 block">
+          <span className="mb-1.5 block px-1 text-[12px] font-bold">Share name</span>
+          <TextField
+            value={name}
+            placeholder={DEFAULT_GROUP_NAME}
+            maxLength={SHARE_NAME_MAX}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && void startShare()}
+            leadingIcon="folder"
+            containerClassName="h-10"
+            className="text-[13px]"
+            aria-label="Share name"
+          />
+        </label>
+      )}
       <Button variant="primary" size="lg" block className="mt-4" onClick={() => void startShare()} disabled={!files.length}>
         Share {files.length > 1 ? `${files.length} items` : ''}
       </Button>

@@ -9,6 +9,7 @@
  * Windows and macOS treat A.TXT and a.txt as the same file.
  */
 import path from 'node:path'
+import { cleanShareName, DEFAULT_GROUP_NAME } from '@shared/share-name'
 import type { ShareSource } from '@shared/transfer'
 import { normalizeUserPath } from '@engine/file-utils'
 import type { CreateShareInput, ShareFileInput } from '@engine/backend'
@@ -64,8 +65,9 @@ export function buildShareInput(sources: ShareSource[], opts: { name?: string; c
   const files = flattenShareSources(sources)
   if (files.length === 0) throw new EmptyShareError()
   const totalBytes = files.reduce((sum, f) => sum + (f.size || 0), 0)
-  // Single dropped folder → its own name; several items → the "Folder" placeholder.
-  const name = opts.name || (sources.length === 1 ? sources[0].name : 'Folder')
+  // Single item → its own name, unchanged. Several items → the name the user
+  // typed, cleaned here too (it reaches the receiver), else "Folder".
+  const name = sources.length === 1 ? opts.name || sources[0].name : cleanShareName(opts.name) || DEFAULT_GROUP_NAME
   const first = sources[0]?.path
   return {
     files,
