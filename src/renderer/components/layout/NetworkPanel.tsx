@@ -170,7 +170,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
           title={tip}
           aria-label={`Network: ${tip}`}
           aria-expanded={popover}
-          className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-fg/[0.07] bg-fg/[0.04] transition-colors hover:bg-fg/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          className="flex h-[34px] w-[34px] items-center justify-center self-center rounded-lg border border-fg/[0.07] bg-fg/[0.04] transition-colors hover:bg-fg/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         >
           <StatusDot level={level} />
         </button>
