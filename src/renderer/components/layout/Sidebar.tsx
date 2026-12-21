@@ -275,7 +275,7 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'relative flex h-full shrink-0 flex-col justify-between gap-3 border-r-2 border-[rgb(var(--pd-panel)/0.6)] bg-gradient-to-b from-panel to-canvas px-3',
+        'relative flex h-full shrink-0 flex-col justify-between gap-3 border-r border-fg/[0.06] bg-gradient-to-b from-panel to-canvas px-3',
         // Follow the pointer exactly while the divider is dragged; animate folding and unfolding (Pearkit: 160ms).
         !resizing && 'transition-[width] duration-[160ms] ease-out',
         collapsed ? 'py-3' : 'py-5'

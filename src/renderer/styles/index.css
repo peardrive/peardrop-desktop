@@ -155,21 +155,20 @@
 }
 
 /*
- * The divider between the sidebar and the page (Pearkit ResizeHandle). It lives
- * in the dark gap between them (the page's 16px left padding), never on either
- * side: the grab area fills exactly that gap, with a 3px pill over the middle
- * 75% of the height. Faint at rest, lit in the accent on hover, while dragging
- * and when focused from the keyboard.
+ * The divider on the sidebar's edge (Pearkit ResizeHandle with Sidebar's default
+ * gutter 0): a 12px grab area centred on the sidebar's 1px right border, with a
+ * 3px pill over the middle 75% of the height. Faint at rest, lit in the accent
+ * on hover, while dragging and when focused from the keyboard.
  *
- * Positioned against the sidebar's padding box, which ends at its 2px right
- * border: -18px = the border (2px) + the gap (16px).
+ * Positioned against the sidebar's padding box, which ends at its 1px right
+ * border: -6.5px puts the 12px area's centre on that border.
  */
 .pd-gutter {
   position: absolute;
   top: 0;
   bottom: 0;
-  right: -18px;
-  width: 16px;
+  right: -6.5px;
+  width: 12px;
   cursor: col-resize;
   z-index: 30;
   outline: none;
@@ -179,7 +178,7 @@
   position: absolute;
   top: 12.5%;
   bottom: 12.5%;
-  left: 6.5px;
+  left: 4.5px;
   width: 3px;
   border-radius: 999px;
   background: rgb(var(--pd-fg) / 0.16);
