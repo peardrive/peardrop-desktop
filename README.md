@@ -21,6 +21,7 @@ No accounts, no cloud, no size limits. Drop a file in, send the link, and it goe
 - **Works when the sender is offline.** A pasted link waits in your list ("Waiting for sender") and PearDrop keeps looking for the sender, even after a restart, until the download finishes.
 - **Peer to peer.** Transfers run over [Hyperswarm](https://github.com/holepunchto/hyperswarm) and [Hyperdrive](https://github.com/holepunchto/hyperdrive) and punch through NATs, so nothing is uploaded to a server.
 - **Runs in the background.** Closing the window keeps PearDrop in the tray (menu bar on macOS), so shares stay reachable.
+- **Pause and resume everything at once.** *Pause all transfers* on the network panel pauses every share and download; a paused download continues where it stopped, even after a restart.
 - **Live network panel** with connection state and inbound/outbound speed.
 - **Multiple themes**, or follow the system light/dark setting.
 
@@ -200,7 +201,7 @@ npx cross-env PEARDROP_BOOTSTRAP=127.0.0.1:8787 PEARDROP_PROFILE=peer-3 electron
      npx cross-env PEARDROP_BOOTSTRAP=192.168.1.20:8787 PEARDROP_PROFILE=dev electron-vite dev
      ```
 
-4. The sidebar's network panel shows **Online** once the engine has joined the DHT, and **Connected** while it's linked to a peer. Share on one machine and receive on another.
+4. The sidebar's network panel shows **Reachable** once the DHT answers, and **Connected** while it's linked to a peer. Share on one machine and receive on another.
 
 > [!TIP]
 > If peers can't find each other, check that the machines can reach each other over UDP on the same subnet. Guest Wi-Fi and some corporate networks isolate clients. Also confirm that every peer shows the same bootstrap address under *Settings → Network*.
