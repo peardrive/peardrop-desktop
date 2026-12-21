@@ -62,6 +62,14 @@ export function LibraryView() {
     switch (tab) {
       case 'favorites':
         return <EmptyState icon={{ vicon: 'star' }} title="Nothing pinned yet" body={'Add files to Favorites\nfrom their ⋮ menu'} />
+      case 'shares':
+        return (
+          <EmptyState
+            icon={{ vicon: 'export' }}
+            title="Nothing is being shared right now"
+            body={'Shares you turn on show up here\nwhile they are live'}
+          />
+        )
       case 'received':
         return (
           <EmptyState

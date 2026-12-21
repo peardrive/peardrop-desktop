@@ -19,9 +19,12 @@ import directboxReceive from '../../assets/icons/vuesax/directbox-receive.svg'
 import directboxSendBold from '../../assets/icons/vuesax/directbox-send-bold.svg'
 import directboxSend from '../../assets/icons/vuesax/directbox-send.svg'
 import downloadSpeed from '../../assets/icons/vuesax/download-speed.svg'
+import exportIcon from '../../assets/icons/vuesax/export.svg'
 import filterSquare from '../../assets/icons/vuesax/filter-square.svg'
+import grid1 from '../../assets/icons/vuesax/grid-1.svg'
 import grid2 from '../../assets/icons/vuesax/grid-2.svg'
 import grid4 from '../../assets/icons/vuesax/grid-4.svg'
+import importIcon from '../../assets/icons/vuesax/import.svg'
 import more2 from '../../assets/icons/vuesax/more-2.svg'
 import profile2user from '../../assets/icons/vuesax/profile-2user.svg'
 import rowVertical from '../../assets/icons/vuesax/row-vertical.svg'
@@ -30,6 +33,7 @@ import setting2 from '../../assets/icons/vuesax/setting-2.svg'
 import sortDescending from '../../assets/icons/vuesax/sort-descending.svg'
 import star from '../../assets/icons/vuesax/star.svg'
 import uploadSpeed from '../../assets/icons/vuesax/upload-speed.svg'
+import starSolid from '../../assets/icons/phosphor/star-solid.svg'
 import viewExpanded from '../../assets/icons/pd/view-expanded.svg'
 import viewGrid from '../../assets/icons/pd/view-grid.svg'
 import viewList from '../../assets/icons/pd/view-list.svg'
@@ -42,10 +46,14 @@ const SOURCES = {
   'directbox-send': directboxSend,
   'directbox-send-bold': directboxSendBold,
   'download-speed': downloadSpeed,
+  export: exportIcon,
   'filter-square': filterSquare,
+  /** Pearkit Library icons: All Shares · Sharing now · Received · Favorites. */
+  'grid-1': grid1,
   'grid-2': grid2,
   /** The sidebar open/close glyph. */
   'grid-4': grid4,
+  import: importIcon,
   'more-2': more2,
   'profile-2user': profile2user,
   'row-vertical': rowVertical,
@@ -53,6 +61,7 @@ const SOURCES = {
   'setting-2': setting2,
   'sort-descending': sortDescending,
   star,
+  'star-solid': starSolid,
   'upload-speed': uploadSpeed,
   /** List layouts: lines · two wide blocks · four tiles. */
   'view-list': viewList,

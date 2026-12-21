@@ -28,7 +28,7 @@ const SORTS: Array<[SortField, string]> = [
   ['filetype', 'File type']
 ]
 
-export const LIST_TITLES: Record<ListTab, string> = { all: 'Files', shares: 'Shares', received: 'Received', favorites: 'Favorites' }
+export const LIST_TITLES: Record<ListTab, string> = { all: 'Files', shares: 'Sharing now', received: 'Received', favorites: 'Favorites' }
 
 const chipButton =
   'chip flex h-[34px] shrink-0 items-center gap-1.5 rounded-lg px-2 text-[12px] font-semibold leading-[18px] text-fg transition-colors hover:bg-fg/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60'

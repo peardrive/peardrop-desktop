@@ -4,7 +4,7 @@
  *
  *   [▣ toggle]
  *   [↑ Send] [↓ Receive]
- *   Lists: All · Shares · Received · Favorites   (active one tinted + count)
+ *   Library: All Shares · Sharing now · Received · Favorites   (Pearkit SidebarItem rows, each with a count)
  *   …
  *   [network status card]                        (NetworkPanel)
  *   [⚙ Settings]
@@ -29,12 +29,68 @@ import { VIcon, type VIconName } from '../ui/VIcon'
 import { NetworkPanel } from './NetworkPanel'
 import { MacWindowControls, useWindowFrame } from './WindowControls'
 
-const LISTS: Array<{ tab: ListTab; label: string; icon: VIconName }> = [
-  { tab: 'all', label: 'All', icon: 'directbox-notif' },
-  { tab: 'shares', label: 'Shares', icon: 'directbox-send' },
-  { tab: 'received', label: 'Received', icon: 'directbox-receive' },
-  { tab: 'favorites', label: 'Favorites', icon: 'star' }
+/** Pearkit Sidebar › Library: label, icon and how the count is shown (a quiet number, or a tinted pill). */
+const LISTS: Array<{ tab: ListTab; label: string; icon: VIconName; badge?: 'warning' }> = [
+  { tab: 'all', label: 'All Shares', icon: 'grid-1' },
+  { tab: 'shares', label: 'Sharing now', icon: 'export', badge: 'warning' },
+  { tab: 'received', label: 'Received', icon: 'import' },
+  { tab: 'favorites', label: 'Favorites', icon: 'star-solid' }
 ]
+
+/**
+ * Pearkit SidebarItem: icon, label and a trailing count. Open: a full-width row. Folded: a 34px
+ * icon square, its name and count in the tooltip, and a dot in place of a tinted pill.
+ */
+function LibraryItem({
+  collapsed,
+  label,
+  icon,
+  count,
+  badge,
+  selected,
+  onClick
+}: {
+  collapsed: boolean
+  label: string
+  icon: VIconName
+  count: number
+  badge?: 'warning'
+  selected: boolean
+  onClick: () => void
+}) {
+  const pill = badge && count > 0
+  const countText = count > 99 ? '99+' : String(count)
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={collapsed ? `${label} · ${count}` : undefined}
+      aria-label={collapsed ? label : undefined}
+      aria-current={selected ? 'page' : undefined}
+      className={cn(
+        'relative flex items-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
+        collapsed ? 'h-[34px] w-[34px] justify-center' : 'w-full gap-2.5 px-2.5 py-[7px]',
+        selected ? 'bg-[var(--pd-tab-active)]' : 'hover:bg-fg/5 active:bg-fg/[0.08]'
+      )}
+    >
+      <VIcon name={icon} size={16} className={selected ? 'text-accent' : 'text-muted'} />
+      {!collapsed && (
+        <>
+          <span className={cn('min-w-0 flex-1 truncate text-left text-[14px] leading-5 text-fg', selected ? 'font-semibold' : 'font-medium')}>
+            {label}
+          </span>
+          {/* The pill reaches 7px past the row's edge so its number lines up with the plain counts. */}
+          {pill ? (
+            <span className="tabular -mr-[7px] rounded-full bg-warning/[0.14] px-[7px] py-px text-[12px] font-semibold leading-4 text-warning">{countText}</span>
+          ) : (
+            <span className="tabular text-[13px] font-medium leading-5 text-muted">{countText}</span>
+          )}
+        </>
+      )}
+      {collapsed && pill && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-warning" aria-hidden />}
+    </button>
+  )
+}
 
 export interface SidebarProps {
   collapsed: boolean
@@ -226,33 +282,26 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
             </button>
           </div>
 
-          <nav aria-label="Lists" className="flex w-full flex-col justify-center gap-3">
+          <nav aria-label="Library" className={cn('flex w-full flex-col gap-0.5', collapsed && 'items-center')}>
             {collapsed ? (
-              <div className="h-px w-full bg-fg/20" aria-hidden />
+              <div className="my-2.5 h-px w-6 bg-fg/10" aria-hidden />
             ) : (
-              <div className="px-2 text-[13px] font-semibold leading-[21px] text-muted">Lists</div>
+              <div role="heading" aria-level={2} className="w-full truncate px-2.5 pb-1.5 pt-3.5 text-[11px] font-semibold uppercase leading-4 tracking-[0.84px] text-subtle">
+                Library
+              </div>
             )}
-            <div className="flex w-full flex-col gap-2">
-              {LISTS.map((l) => {
-                const active = page === 'main' && tab === l.tab
-                return (
-                  <SideButton
-                    key={l.tab}
-                    collapsed={collapsed}
-                    label={l.label}
-                    active={active}
-                    onClick={() => showList(l.tab)}
-                    className={cn(active ? 'bg-[var(--pd-tab-active)]' : 'hover:bg-fg/[0.06]', !collapsed && 'justify-between')}
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <VIcon name={l.icon} size={20} className={active ? 'text-accent' : 'text-fg'} />
-                      {!collapsed && <span className="truncate text-[11px] font-semibold leading-[21px] text-fg">{l.label}</span>}
-                    </span>
-                    {!collapsed && active && <span className="tabular text-[11px] font-semibold leading-[21px] text-accent">{counts[l.tab]}</span>}
-                  </SideButton>
-                )
-              })}
-            </div>
+            {LISTS.map((l) => (
+              <LibraryItem
+                key={l.tab}
+                collapsed={collapsed}
+                label={l.label}
+                icon={l.icon}
+                count={counts[l.tab]}
+                badge={l.badge}
+                selected={page === 'main' && tab === l.tab}
+                onClick={() => showList(l.tab)}
+              />
+            ))}
           </nav>
         </div>
       </div>
