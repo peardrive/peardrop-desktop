@@ -22,6 +22,7 @@ import directboxSend from '../../assets/icons/vuesax/directbox-send.svg'
 import downloadSpeed from '../../assets/icons/vuesax/download-speed.svg'
 import exportIcon from '../../assets/icons/vuesax/export.svg'
 import filterSquare from '../../assets/icons/vuesax/filter-square.svg'
+import globe from '../../assets/icons/vuesax/globe.svg'
 import grid1 from '../../assets/icons/vuesax/grid-1.svg'
 import grid2 from '../../assets/icons/vuesax/grid-2.svg'
 import grid4 from '../../assets/icons/vuesax/grid-4.svg'
@@ -37,6 +38,8 @@ import sidebarLeft from '../../assets/icons/vuesax/sidebar-left.svg'
 import sortDescending from '../../assets/icons/vuesax/sort-descending.svg'
 import star from '../../assets/icons/vuesax/star.svg'
 import uploadSpeed from '../../assets/icons/vuesax/upload-speed.svg'
+import wifi from '../../assets/icons/vuesax/wifi.svg'
+import wifiSlash from '../../assets/icons/vuesax/wifi-slash.svg'
 import starSolid from '../../assets/icons/phosphor/star-solid.svg'
 import viewExpanded from '../../assets/icons/pd/view-expanded.svg'
 import viewGrid from '../../assets/icons/pd/view-grid.svg'
@@ -53,6 +56,8 @@ const SOURCES = {
   'download-speed': downloadSpeed,
   export: exportIcon,
   'filter-square': filterSquare,
+  /** Pearkit network glyphs: the DHT row, and no connection. */
+  globe,
   /** Pearkit Library icons: All Shares · Sharing now · Received · Favorites. */
   'grid-1': grid1,
   'grid-2': grid2,
@@ -72,6 +77,9 @@ const SOURCES = {
   star,
   'star-solid': starSolid,
   'upload-speed': uploadSpeed,
+  /** Pearkit's wifi-slash with the gaps closed: Pearkit has no plain Wi-Fi yet. */
+  wifi,
+  'wifi-slash': wifiSlash,
   /** List layouts: lines · two wide blocks · four tiles. */
   'view-list': viewList,
   'view-expanded': viewExpanded,

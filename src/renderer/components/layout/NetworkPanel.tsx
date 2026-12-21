@@ -1,7 +1,7 @@
 /**
  * NetworkPanel — the status card at the bottom of the sidebar.
  *
- * Compact (Figma): signal bars + state, then outbound and inbound speed
+ * Compact (Figma): Wi-Fi icon + state, then outbound and inbound speed
  * stacked in a column. Clicking it opens the extension with the details the
  * design leaves out: inbound and outbound speed with labels, what moved this
  * session and which DHT the engine is on. In the expanded sidebar the
@@ -14,7 +14,7 @@
  * connecting), the state and peer count in its tooltip; clicking it opens the
  * details in a popover beside it.
  *
- * The bars follow networkLevel(): Not reachable (no network, or no DHT
+ * The icon's colour follows networkLevel(): Not reachable (no network, or no DHT
  * bootstrap server answers), Reachable (the DHT answers) and Connected (a
  * peer connection is open).
  *
@@ -59,14 +59,10 @@ function StatusDot({ level }: { level: NetworkLevel }) {
 
 const peersText = (n: number) => `${n} ${n === 1 ? 'peer' : 'peers'}`
 
-/** Three rising bars; unlit bars stay faint. */
-function SignalBars({ level }: { level: NetworkLevel }) {
+/** Wi-Fi in the state's colour; crossed out when not reachable. */
+function WifiIcon({ level }: { level: NetworkLevel }) {
   return (
-    <span className={cn('flex h-4 shrink-0 items-end gap-0.5', TONE_TEXT[level.tone])} aria-hidden>
-      {[6, 10, 14].map((h, i) => (
-        <span key={h} className={cn('w-0.5 rounded-[1px] bg-current', i >= level.bars && 'opacity-25')} style={{ height: h }} />
-      ))}
-    </span>
+    <VIcon name={level.label === 'Not reachable' ? 'wifi-slash' : 'wifi'} size={16} className={cn('shrink-0', TONE_TEXT[level.tone])} />
   )
 }
 
@@ -108,7 +104,10 @@ function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus 
       {/* Label above the value: a host:port list needs the full width and
           wraps instead of being cut off. */}
       <div className="flex min-w-0 flex-col gap-0.5" title={networkLines.join(', ')}>
-        <dt className="font-medium text-muted">Network</dt>
+        <dt className="flex items-center gap-1 font-medium text-muted">
+          <VIcon name="globe" size={11} />
+          Network
+        </dt>
         {networkLines.map((line) => (
           <dd key={line} className="tabular font-semibold text-fg [overflow-wrap:anywhere]">
             {line}
@@ -202,7 +201,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
         {popover && (
           <Popover anchorRef={buttonRef} onClose={() => setPopover(false)}>
             <div className="mb-2.5 flex items-center gap-2">
-              <SignalBars level={level} />
+              <WifiIcon level={level} />
               <span className={cn('text-[11px] font-semibold', TONE_TEXT[level.tone])}>{level.label}</span>
             </div>
             <Details stats={stats} engine={engine} />
@@ -229,7 +228,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
         </Collapse>
         <div className="flex w-full items-center">
           <span className="flex h-[30px] items-center gap-2 overflow-hidden py-1.5">
-            <SignalBars level={level} />
+            <WifiIcon level={level} />
             <span className={cn('truncate text-[10px] font-semibold leading-[18px]', TONE_TEXT[level.tone])}>{level.label}</span>
           </span>
           {/* Says the card opens: up while the details are hidden (they unfold above), down once they show. */}
