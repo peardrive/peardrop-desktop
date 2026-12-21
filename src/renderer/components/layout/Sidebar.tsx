@@ -1,6 +1,5 @@
 /**
- * Sidebar — Pearkit Sidebar (236px; PearDrop Figma "Full sidebar" was 160px) and "Collapsed sidebar"
- * (65px, one icon column).
+ * Sidebar — Pearkit Sidebar: open (236px default, resizable) and folded to a 76px icon rail.
  *
  *   [▣ toggle]
  *   [↑ Send] [↓ Receive]                     (Pearkit buttons; folded: arrows only, stacked)
@@ -11,8 +10,9 @@
  *
  * The user folds it with the toggle (remembered in preferences); on a
  * window narrower than SIDEBAR_FOLD_WIDTH it is always folded and the
- * toggle is hidden. Open, its width is dragged with the divider on its right
- * edge (lights up on hover; double-click goes back to 236px).
+ * toggle is hidden. Its width is dragged with the divider on its right edge
+ * (Pearkit ResizeHandle): drag far left to fold, back out to unfold, ←/→ when
+ * focused, double-click or Enter for 236px.
  *
  *
  * @example <Sidebar collapsed={false} canToggle />
@@ -137,20 +137,45 @@ const PK_BUTTON =
 /** Room the list keeps beside an open sidebar while it is dragged wider. */
 const MIN_MAIN_WIDTH = 440
 
-/** The divider on the sidebar's right edge. Drags the width live; saves it on release. */
-function SidebarGutter({ width, onDrag, onDone }: { width: number; onDrag(w: number | null): void; onDone(w: number): void }) {
-  const [active, setActive] = useState(false)
-  const drag = useRef<{ startX: number; startW: number; w: number } | null>(null)
+/** Folded width: Pearkit Sidebar's icon rail (fits the Mac traffic lights). */
+const COLLAPSED_WIDTH = 76
+/** Pearkit Sidebar: dragging this far below the minimum width folds the sidebar. */
+const COLLAPSE_ON_DRAG = 60
+/** Pearkit Sidebar: arrow-key resize step. */
+const RESIZE_STEP = 16
 
-  const clampWidth = (w: number) =>
-    Math.round(Math.max(SIDEBAR_WIDTH.min, Math.min(SIDEBAR_WIDTH.max, window.innerWidth - MIN_MAIN_WIDTH, w)))
+const clampWidth = (w: number) =>
+  Math.round(Math.max(SIDEBAR_WIDTH.min, Math.min(SIDEBAR_WIDTH.max, window.innerWidth - MIN_MAIN_WIDTH, w)))
+
+/**
+ * Pearkit ResizeHandle on the sidebar's right edge. Drag to resize (saved on release); drag far left
+ * to fold, back out to unfold; ←/→ when focused; double-click or Enter for the default width (unfolds).
+ */
+function SidebarGutter({
+  width,
+  collapsed,
+  onResizing,
+  onDrag,
+  onDone,
+  onCollapse
+}: {
+  width: number
+  collapsed: boolean
+  onResizing(on: boolean): void
+  onDrag(w: number): void
+  onDone(w: number): void
+  onCollapse(folded: boolean): void
+}) {
+  const [active, setActive] = useState(false)
+  const drag = useRef<{ startX: number; startW: number; w: number; folded: boolean } | null>(null)
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return
+    if (e.button !== 0 || e.detail > 1) return
     e.preventDefault()
     e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = { startX: e.clientX, startW: width, w: width }
+    drag.current = { startX: e.clientX, startW: collapsed ? COLLAPSED_WIDTH : width, w: width, folded: collapsed }
     setActive(true)
+    onResizing(true)
     document.documentElement.dataset.colDrag = ''
   }
   const onPointerMove = (e: ReactPointerEvent) => {
@@ -158,32 +183,70 @@ function SidebarGutter({ width, onDrag, onDone }: { width: number; onDrag(w: num
     if (!d) return
     // The button came up somewhere we never heard about (focus lost, OS gesture): stop here.
     if (!(e.buttons & 1)) return end()
-    d.w = clampWidth(d.startW + e.clientX - d.startX)
-    onDrag(d.w)
+    const raw = d.startW + e.clientX - d.startX
+    if (raw < SIDEBAR_WIDTH.min - COLLAPSE_ON_DRAG) {
+      if (!d.folded) {
+        d.folded = true
+        onCollapse(true)
+      }
+      return
+    }
+    if (d.folded && raw >= SIDEBAR_WIDTH.min - COLLAPSE_ON_DRAG / 2) {
+      d.folded = false
+      onCollapse(false)
+    }
+    if (!d.folded) {
+      d.w = clampWidth(raw)
+      onDrag(d.w)
+    }
   }
   const end = () => {
     const d = drag.current
     if (!d) return
     drag.current = null
     setActive(false)
+    onResizing(false)
     delete document.documentElement.dataset.colDrag
     onDone(d.w)
+  }
+  const reset = () => {
+    if (collapsed) onCollapse(false)
+    onDone(SIDEBAR_WIDTH.default)
+  }
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault()
+      if (collapsed) {
+        if (e.key === 'ArrowRight') onCollapse(false)
+        return
+      }
+      onDone(clampWidth(width + (e.key === 'ArrowRight' ? RESIZE_STEP : -RESIZE_STEP)))
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      reset()
+    }
   }
 
   return (
     <div
       className="pd-gutter no-drag"
       data-active={active || undefined}
+      tabIndex={0}
       role="separator"
       aria-orientation="vertical"
       aria-label="Resize sidebar"
-      title="Drag to resize · double-click to reset"
+      aria-valuemin={SIDEBAR_WIDTH.min}
+      aria-valuemax={SIDEBAR_WIDTH.max}
+      aria-valuenow={collapsed ? COLLAPSED_WIDTH : width}
+      title="Drag to resize · drag left to fold · double-click to reset"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={end}
       onPointerCancel={end}
       onLostPointerCapture={end}
-      onDoubleClick={() => onDone(SIDEBAR_WIDTH.default)}
+      onDoubleClick={reset}
+      onKeyDown={onKeyDown}
     />
   )
 }
@@ -200,7 +263,9 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
   const savedWidth = useSettingsStore((s) => s.preferences.layout.sidebarWidth)
   /** Width while the divider is held (not saved until it is let go). */
   const [dragWidth, setDragWidth] = useState<number | null>(null)
+  const [resizing, setResizing] = useState(false)
   const width = dragWidth ?? savedWidth
+  const setCollapsed = (folded: boolean) => void update({ layout: { sidebarCollapsed: folded } })
 
   const showList = (t: ListTab) => {
     setTab(t)
@@ -211,17 +276,20 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
     <aside
       className={cn(
         'relative flex h-full shrink-0 flex-col justify-between gap-3 border-r-2 border-[rgb(var(--pd-panel)/0.6)] bg-gradient-to-b from-panel to-canvas px-3',
-        // Follow the pointer exactly while the divider is dragged; animate folding and unfolding.
-        dragWidth === null && 'transition-[width] duration-200',
-        // Folded: 65px (Figma); 76px with the Mac traffic lights so their 52px row keeps 12px margins.
-        collapsed ? cn('py-3', frame === 'mac' ? 'w-[76px]' : 'w-[65px]') : 'py-5'
+        // Follow the pointer exactly while the divider is dragged; animate folding and unfolding (Pearkit: 160ms).
+        !resizing && 'transition-[width] duration-[160ms] ease-out',
+        collapsed ? 'py-3' : 'py-5'
       )}
-      style={collapsed ? undefined : { width }}
+      style={{ width: collapsed ? COLLAPSED_WIDTH : width }}
     >
-      {!collapsed && (
+      {/* Kept while folded too, so dragging it back out unfolds the sidebar. Not on a window too narrow to unfold. */}
+      {canToggle && (
         <SidebarGutter
           width={width}
+          collapsed={collapsed}
+          onResizing={setResizing}
           onDrag={setDragWidth}
+          onCollapse={setCollapsed}
           onDone={(w) => {
             void update({ layout: { sidebarWidth: w } }).finally(() => setDragWidth(null))
           }}
@@ -238,17 +306,18 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
         >
           {frame === 'mac' ? <MacWindowControls /> : !collapsed && <span aria-hidden />}
           {canToggle ? (
+            // Pearkit SidebarToggle: IconButton xs (24px, 14px icon), the sidebar-left glyph mirrored when folded.
             <button
               type="button"
-              onClick={() => void update({ layout: { sidebarCollapsed: !collapsed } })}
-              title={collapsed ? 'Open sidebar' : 'Close sidebar'}
-              aria-label={collapsed ? 'Open sidebar' : 'Close sidebar'}
-              className="no-drag flex items-center rounded-md text-fg/90 transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+              onClick={() => setCollapsed(!collapsed)}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="no-drag flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-fg/[0.06] hover:text-fg active:bg-fg/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
             >
-              <VIcon name="grid-4" size={20.832} />
+              <VIcon name="sidebar-left" size={14} style={collapsed ? { transform: 'scaleX(-1)' } : undefined} />
             </button>
           ) : (
-            !collapsed && <span className="h-[20.832px]" aria-hidden />
+            !collapsed && <span className="h-6" aria-hidden />
           )}
         </div>
 

@@ -6,7 +6,7 @@
  *    the sidebar, as in the PearDrop Figma title bar. Glyphs show on hover;
  *    the dots go grey while the window is in the background. In the folded
  *    sidebar they stay in a row, as on macOS; the folded sidebar is 76px
- *    wide on Mac (65px elsewhere) to fit the 52px row with even margins. The sidebar's top row and the page
+ *    wide (Pearkit icon rail), which fits the 52px row with even margins. The sidebar's top row and the page
  *    headers are the drag area.
  *  - Windows — `WindowsTitleBar`: the native frame and caption buttons stay;
  *    the app draws the title bar strip under them in the theme colour.

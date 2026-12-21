@@ -30,6 +30,7 @@ import profile2user from '../../assets/icons/vuesax/profile-2user.svg'
 import rowVertical from '../../assets/icons/vuesax/row-vertical.svg'
 import searchNormal from '../../assets/icons/vuesax/search-normal.svg'
 import setting2 from '../../assets/icons/vuesax/setting-2.svg'
+import sidebarLeft from '../../assets/icons/vuesax/sidebar-left.svg'
 import sortDescending from '../../assets/icons/vuesax/sort-descending.svg'
 import star from '../../assets/icons/vuesax/star.svg'
 import uploadSpeed from '../../assets/icons/vuesax/upload-speed.svg'
@@ -59,6 +60,8 @@ const SOURCES = {
   'row-vertical': rowVertical,
   'search-normal': searchNormal,
   'setting-2': setting2,
+  /** Pearkit SidebarToggle glyph. */
+  'sidebar-left': sidebarLeft,
   'sort-descending': sortDescending,
   star,
   'star-solid': starSolid,
