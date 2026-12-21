@@ -156,6 +156,11 @@ export async function runDownload(driveId: string): Promise<void> {
       drivesStore().patch(driveId, { status: 'connecting', speed: 0 })
       return
     }
+    if (!res.success && res.paused) {
+      // Paused (Pause all transfers): files kept, waits for Resume.
+      drivesStore().patch(driveId, { status: 'inactive', speed: 0 })
+      return
+    }
     if (res.success) {
       // Provisional; 'files-downloaded' reports whether seeding began.
       drivesStore().patch(driveId, { status: 'complete', progress: 1 })

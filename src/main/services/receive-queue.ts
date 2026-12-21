@@ -288,7 +288,8 @@ export class ReceiveQueue extends EventEmitter {
 
     const task = this.byDrive(driveId)
     if (!task) return
-    if (res.success || res.cancelled) return this.drop(task.id)
+    // Paused by the user: stop owning it; Resume continues it from the list.
+    if (res.success || res.cancelled || res.paused) return this.drop(task.id)
     if (res.alreadyRunning) return this.schedule(task.id, OWNED_CHECK_MS)
     if (res.notReady) {
       // No live data yet: the backend is reconnecting (or the session never

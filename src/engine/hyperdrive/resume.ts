@@ -48,6 +48,14 @@ export async function resumeActiveDrives(
   }
 }
 
+/**
+ * A download finished when its entry lists the files on disk: only a completed download stores
+ * their paths (an unfinished one lists the share's files without paths).
+ */
+export function hasCompletedFiles(entry: Pick<ManifestDriveEntry, 'files'>): boolean {
+  return (entry.files || []).some((f) => !!f?.path)
+}
+
 /** Re-open one saved drive: a seeking download, or a share to seed again. */
 export async function resumeSavedDrive(
   ctx: EngineContext,
@@ -55,6 +63,15 @@ export async function resumeSavedDrive(
   entry: ManifestDriveEntry
 ): Promise<void> {
   console.log('[HyperdriveManager] Resuming drive', { driveId, state: entry.state })
+
+  // A finished download left "seeking" (resumed by an older build as if it were still
+  // downloading): its files are on disk, so it seeds again instead of waiting for its sender
+  // and downloading a second copy.
+  if (entry.state === DriveState.SEEKING && entry.isUpload === false && hasCompletedFiles(entry)) {
+    console.log('[HyperdriveManager] Finished download was left seeking: seeding it again', { driveId })
+    entry.state = DriveState.ACTIVE
+    await ctx.store.save()
+  }
 
   if (entry.state === DriveState.SEEKING && entry.shareLink) {
     console.log('[HyperdriveManager] Resuming download in seeking state', { driveId })

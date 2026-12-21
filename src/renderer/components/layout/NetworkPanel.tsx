@@ -6,7 +6,9 @@
  * design leaves out: inbound and outbound speed with labels, what moved this
  * session and which DHT the engine is on. In the expanded sidebar the
  * extension unfolds in place above the card (and the choice is remembered).
- * Under it sits Pearkit's "Pause all transfers", disabled until pause is built.
+ * Under it sits Pearkit's "Pause all transfers": it pauses every live share,
+ * seeding download and download in progress, then reads "Resume all
+ * transfers" until those are resumed (see controllers/drive-actions.ts).
  * In the folded sidebar it is Pearkit's NetworkStatusCard `compact`: a 34px
  * square with a status dot (glowing when connected, breathing while
  * connecting), the state and peer count in its tooltip; clicking it opens the
@@ -26,10 +28,12 @@ import { useMemo, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { formatBootstrapList } from '@shared/bootstrap'
 import type { EngineStatus, NetworkStats } from '@shared/engine'
+import { isAllPaused, pauseAllTransfers, resumeAllTransfers } from '../../controllers/drive-actions'
 import { useDismiss } from '../../hooks/useDismiss'
 import { cn } from '../../lib/cn'
 import { formatBytes, formatSpeed } from '../../lib/format'
 import { networkLevel, type NetworkLevel } from '../../lib/network-level'
+import { useDrivesStore } from '../../stores/drives-store'
 import { useNetworkStore } from '../../stores/network-store'
 import { useSettingsStore } from '../../stores/settings-store'
 import { VIcon } from '../ui/VIcon'
@@ -157,6 +161,26 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
   const [popover, setPopover] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const level = networkLevel(engine, stats)
+  const pausedList = useSettingsStore((s) => s.preferences.transfers.pausedAll)
+  // A boolean selector: progress ticks on other drives do not re-render the card.
+  const paused = useDrivesStore((s) => isAllPaused(pausedList, s.drives))
+  /** Pause / Resume in progress: which one, and how many transfers are done out of how many. */
+  const [job, setJob] = useState<{ kind: 'pause' | 'resume'; done: number; total: number } | null>(null)
+  const busy = job !== null
+  const run = async (kind: 'pause' | 'resume') => {
+    setJob({ kind, done: 0, total: 0 })
+    try {
+      await (kind === 'pause' ? pauseAllTransfers : resumeAllTransfers)((done, total) => setJob({ kind, done, total }))
+    } finally {
+      setJob(null)
+    }
+  }
+  const fill = job && job.total > 0 ? job.done / job.total : 0
+  const label = job
+    ? `${job.kind === 'pause' ? 'Pausing' : 'Resuming'}${job.total > 0 ? ` ${Math.min(job.done + 1, job.total)} of ${job.total}` : ''}…`
+    : paused
+      ? 'Resume all transfers'
+      : 'Pause all transfers'
   const toggle = () => (collapsed ? setPopover((o) => !o) : void update({ layout: { networkDetails: !expanded } }))
   const title = `${level.label} · ↓ ${speedText(stats.inbound)} · ↑ ${speedText(stats.outbound)}`
 
@@ -227,16 +251,30 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
           </div>
         </Collapse>
       </button>
-      {/* Pearkit NetworkStatusCard's action (Button subtle, sm). Pause is not built yet: shown, not pressable. */}
+      {/* Pearkit NetworkStatusCard's action (Button subtle, sm): Pause all / Resume all transfers. */}
       <div className="px-2 pb-2">
         <button
           type="button"
-          disabled
-          title="Pause is coming soon"
-          className="flex h-7 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-md bg-fg/5 px-3 text-[13px] font-semibold leading-5 text-fg opacity-50"
+          onClick={() => void run(paused ? 'resume' : 'pause')}
+          disabled={busy}
+          aria-busy={busy}
+          className={cn(
+            'relative flex h-7 w-full items-center justify-center gap-1.5 overflow-hidden rounded-md bg-fg/5 px-3 text-[13px] font-semibold leading-5 text-fg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
+            busy ? 'cursor-progress' : 'hover:bg-fg/[0.08] active:bg-fg/[0.12]'
+          )}
         >
-          <VIcon name="pause" size={13} />
-          Pause all transfers
+          {/* Fills left to right as each transfer is paused (or resumed). */}
+          {busy && (
+            <span
+              aria-hidden
+              className="absolute inset-y-0 left-0 bg-accent/25 transition-[width] duration-300 ease-out motion-reduce:transition-none"
+              style={{ width: `${fill * 100}%` }}
+            />
+          )}
+          <span className="relative flex items-center gap-1.5">
+            <VIcon name={(job ? job.kind === 'resume' : paused) ? 'play' : 'pause'} size={13} />
+            <span className="tabular">{label}</span>
+          </span>
         </button>
       </div>
     </div>

@@ -19,7 +19,7 @@ import type { EngineContext } from './context'
 import { ManifestStore, type AddDriveEntryInput, type RemoveDriveEntryOptions } from './manifest-store'
 import { ProgressTracker } from './progress-tracker'
 import { openRemoteDrive } from './receive'
-import { resumeActiveDrives, resumeSavedDrive } from './resume'
+import { hasCompletedFiles, resumeActiveDrives, resumeSavedDrive } from './resume'
 import { createShare } from './share'
 import {
   DriveState,
@@ -369,8 +369,10 @@ export class HyperdriveManager extends EventEmitter implements EngineContext {
       return entry
     }
 
-    // A paused DOWNLOAD resumes as seeking, not as a share.
-    if (entry.isUpload === false && entry.state === DriveState.PAUSED) {
+    // A paused DOWNLOAD that had not finished resumes as seeking (it goes on downloading). One that
+    // had finished resumes like a share: it seeds the files it already has. Sending a finished one
+    // back to seeking re-ran the download, which wrote a second copy of every file.
+    if (entry.isUpload === false && entry.state === DriveState.PAUSED && !hasCompletedFiles(entry)) {
       entry.state = DriveState.SEEKING
     }
 
