@@ -1,9 +1,9 @@
 /**
- * Sidebar — PearDrop Figma "Full sidebar" (160px) and "Collapsed sidebar"
+ * Sidebar — Pearkit Sidebar (236px; PearDrop Figma "Full sidebar" was 160px) and "Collapsed sidebar"
  * (65px, one icon column).
  *
  *   [▣ toggle]
- *   [↑ Send] [↓ Receive]
+ *   [↑ Send] [↓ Receive]                     (Pearkit buttons; folded: arrows only, stacked)
  *   Library: All Shares · Sharing now · Received · Favorites   (Pearkit SidebarItem rows, each with a count)
  *   …
  *   [network status card]                        (NetworkPanel)
@@ -12,7 +12,7 @@
  * The user folds it with the toggle (remembered in preferences); on a
  * window narrower than SIDEBAR_FOLD_WIDTH it is always folded and the
  * toggle is hidden. Open, its width is dragged with the divider on its right
- * edge (lights up on hover; double-click goes back to 160px).
+ * edge (lights up on hover; double-click goes back to 236px).
  *
  *
  * @example <Sidebar collapsed={false} canToggle />
@@ -24,7 +24,6 @@ import { useTabCounts } from '../../hooks/useDrives'
 import { cn } from '../../lib/cn'
 import { useSettingsStore } from '../../stores/settings-store'
 import { useUiStore, type ListTab } from '../../stores/ui-store'
-import { FILLED_SURFACE, OUTLINED_SURFACE } from '../ui/Button'
 import { VIcon, type VIconName } from '../ui/VIcon'
 import { NetworkPanel } from './NetworkPanel'
 import { MacWindowControls, useWindowFrame } from './WindowControls'
@@ -130,6 +129,10 @@ function SideButton({
     </button>
   )
 }
+
+/** Pearkit Button, size lg: 36px tall, 10px corners, 14px semibold, 16px icon. */
+const PK_BUTTON =
+  'flex h-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[10px] text-[14px] font-semibold leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60'
 
 /** Room the list keeps beside an open sidebar while it is dragged wider. */
 const MIN_MAIN_WIDTH = 440
@@ -251,19 +254,22 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
 
         {/* Scrolls on a short window; the title-bar row above stays put (and unclipped). */}
         <div className={cn('flex min-h-0 w-full flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', collapsed ? 'items-center gap-3' : 'items-end gap-4')}>
-          <div className="flex w-full flex-col gap-3">
+          {/* Pearkit Button lg: Send is primary with the glow, Receive secondary. Open: side by side with
+              their labels, each at least as wide as its label so neither is ever cut off (SIDEBAR_WIDTH.min
+              leaves room for both). Folded: only the arrows, one above the other. */}
+          <div className={cn('flex w-full gap-2', collapsed ? 'flex-col items-center' : 'flex-row')}>
             <button
               type="button"
               onClick={openSend}
               title="Send"
               aria-label={collapsed ? 'Send' : undefined}
               className={cn(
-                FILLED_SURFACE,
-                'flex w-full items-center gap-1 overflow-hidden rounded-lg px-3 py-1 text-[12px] font-semibold leading-5 text-accent-on transition-[filter] hover:brightness-110 active:brightness-95',
-                collapsed && 'justify-center'
+                PK_BUTTON,
+                'bg-accent text-accent-on shadow-[0_6px_16px_-4px_rgb(var(--pd-accent)/0.28)] hover:bg-accent/90 active:bg-accent/80',
+                collapsed ? 'w-9' : 'min-w-max flex-1 whitespace-nowrap px-3'
               )}
             >
-              <VIcon name="arrow-up" size={16.666} />
+              <VIcon name="arrow-up" size={16} />
               {!collapsed && 'Send'}
             </button>
             <button
@@ -272,12 +278,12 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
               title="Receive"
               aria-label={collapsed ? 'Receive' : undefined}
               className={cn(
-                OUTLINED_SURFACE,
-                'flex w-full items-center gap-1 overflow-hidden rounded-lg border border-accent px-3 py-1 text-[12px] font-semibold leading-5 text-accent transition-[filter] hover:brightness-125',
-                collapsed && 'justify-center'
+                PK_BUTTON,
+                'border border-fg/[0.08] bg-fg/[0.06] text-fg hover:bg-fg/10 active:bg-fg/[0.14]',
+                collapsed ? 'w-9' : 'min-w-max flex-1 whitespace-nowrap px-3'
               )}
             >
-              <VIcon name="arrow-down" size={16.666} />
+              <VIcon name="arrow-down" size={16} />
               {!collapsed && 'Receive'}
             </button>
           </div>

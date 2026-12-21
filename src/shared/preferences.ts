@@ -89,7 +89,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   network: { bootstrap: '' },
   list: { view: 'list', tileSize: 'medium', sortField: 'recent', sortDirection: 'desc' },
   diagnostics: { debug: false },
-  layout: { sidebarCollapsed: false, networkDetails: false, sidebarWidth: 160 },
+  layout: { sidebarCollapsed: false, networkDetails: false, sidebarWidth: 236 },
   background: { closeToTray: true, openAtLogin: false, trayNoticeShown: false }
 }
 
@@ -100,8 +100,11 @@ export type PreferencesPatch = {
 
 const bool = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback)
 
-/** Open sidebar width range in px; 160 is the Figma width. */
-export const SIDEBAR_WIDTH = { min: 140, default: 160, max: 320 } as const
+/**
+ * Open sidebar width range in px. 236 is Pearkit's Sidebar width; 232 is the narrowest where the
+ * Send and Receive buttons fit side by side with their labels. Narrower than that, the sidebar folds.
+ */
+export const SIDEBAR_WIDTH = { min: 232, default: 236, max: 320 } as const
 
 const num = (value: unknown, fallback: number, min: number, max: number, round = false): number => {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
