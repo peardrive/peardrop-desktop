@@ -213,13 +213,14 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
   }
 
   return (
-    <div className="chip flex w-full flex-col rounded-lg">
+    // The hover highlight covers the whole card, Pause button included.
+    <div className="chip flex w-full flex-col rounded-lg transition-colors hover:bg-fg/10">
       <button
         type="button"
         onClick={toggle}
         title={expanded ? 'Hide network details' : 'Show network details'}
         aria-expanded={expanded}
-        className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-fg/10"
+        className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
         <Collapse open={expanded}>
           <div className="mb-1.5 w-full border-b border-fg/10 pb-2 pt-0.5">
