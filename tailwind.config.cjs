@@ -59,6 +59,8 @@ module.exports = {
           to: { opacity: '1', transform: 'translateY(0) scale(1)' }
         },
         'slide-up': { from: { opacity: '0', transform: 'translateY(12px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+        /** Pearkit StatusDot pulse: a live state gently breathing. */
+        breathe: { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.45' } },
         'pulse-ring': {
           '0%': { boxShadow: '0 0 0 0 rgb(var(--pd-accent) / 0.55)' },
           '100%': { boxShadow: '0 0 0 14px rgb(var(--pd-accent) / 0)' }
@@ -68,7 +70,8 @@ module.exports = {
         'fade-in': 'fade-in 120ms ease-out',
         'pop-in': 'pop-in 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2)',
         'slide-up': 'slide-up 200ms ease-out',
-        'pulse-ring': 'pulse-ring 1.2s ease-out 2'
+        'pulse-ring': 'pulse-ring 1.2s ease-out 2',
+        breathe: 'breathe 1.8s ease-in-out infinite'
       }
     }
   },

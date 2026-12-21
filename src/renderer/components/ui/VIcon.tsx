@@ -14,6 +14,7 @@ import type { CSSProperties } from 'react'
 import { cn } from '../../lib/cn'
 import arrowDown from '../../assets/icons/vuesax/arrow-down.svg'
 import arrowUp from '../../assets/icons/vuesax/arrow-up.svg'
+import chevronDown from '../../assets/icons/vuesax/chevron-down.svg'
 import directboxNotif from '../../assets/icons/vuesax/directbox-notif.svg'
 import directboxReceive from '../../assets/icons/vuesax/directbox-receive.svg'
 import directboxSendBold from '../../assets/icons/vuesax/directbox-send-bold.svg'
@@ -42,6 +43,7 @@ import viewList from '../../assets/icons/pd/view-list.svg'
 const SOURCES = {
   'arrow-down': arrowDown,
   'arrow-up': arrowUp,
+  'chevron-down': chevronDown,
   'directbox-notif': directboxNotif,
   'directbox-receive': directboxReceive,
   'directbox-send': directboxSend,

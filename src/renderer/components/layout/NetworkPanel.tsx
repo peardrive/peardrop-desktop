@@ -5,9 +5,11 @@
  * stacked in a column. Clicking it opens the extension with the details the
  * design leaves out: inbound and outbound speed with labels, what moved this
  * session and which DHT the engine is on. In the expanded sidebar the
- * extension unfolds in place above the card (and the choice is remembered);
- * in the folded sidebar the card shows the bars and the details open in a
- * popover beside it.
+ * extension unfolds in place above the card (and the choice is remembered).
+ * In the folded sidebar it is Pearkit's NetworkStatusCard `compact`: a 34px
+ * square with a status dot (glowing when connected, breathing while
+ * connecting), the state and peer count in its tooltip; clicking it opens the
+ * details in a popover beside it.
  *
  * The bars follow networkLevel(): Not reachable (no network, or no DHT
  * bootstrap server answers), Reachable (the DHT answers) and Connected (a
@@ -32,6 +34,25 @@ import { useSettingsStore } from '../../stores/settings-store'
 import { VIcon } from '../ui/VIcon'
 
 const TONE_TEXT = { online: 'text-online', warning: 'text-warning', danger: 'text-danger', muted: 'text-subtle' } as const
+
+const DOT_BG = { online: 'bg-online', warning: 'bg-warning', danger: 'bg-danger', muted: 'bg-subtle' } as const
+
+/** Pearkit StatusDot, 8px: glows when connected, breathes while connecting. */
+function StatusDot({ level }: { level: NetworkLevel }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'h-2 w-2 shrink-0 rounded-full',
+        DOT_BG[level.tone],
+        level.label === 'Connected' && 'shadow-[0_0_6px_rgb(var(--pd-online)/0.7)]',
+        (level.label === 'Connecting' || level.label === 'Starting') && 'animate-breathe'
+      )}
+    />
+  )
+}
+
+const peersText = (n: number) => `${n} ${n === 1 ? 'peer' : 'peers'}`
 
 /** Three rising bars; unlit bars stay faint. */
 function SignalBars({ level }: { level: NetworkLevel }) {
@@ -109,6 +130,24 @@ function Popover({ anchorRef, onClose, children }: { anchorRef: RefObject<HTMLEl
   )
 }
 
+/**
+ * Opens and closes its content by sliding its height (and fading it), so what sits next to it
+ * glides instead of jumping. Still with reduced motion.
+ */
+function Collapse({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      aria-hidden={!open}
+      className={cn(
+        'grid w-full transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
+        open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  )
+}
+
 export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
   const stats = useNetworkStore((s) => s.stats)
   const engine = useSettingsStore((s) => s.engine)
@@ -121,20 +160,19 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
   const title = `${level.label} · ↓ ${speedText(stats.inbound)} · ↑ ${speedText(stats.outbound)}`
 
   if (collapsed) {
+    const tip = `${level.label} · ${peersText(stats.peers)}`
     return (
       <>
         <button
           ref={buttonRef}
           type="button"
           onClick={toggle}
-          title={title}
-          aria-label={`Network: ${title}`}
+          title={tip}
+          aria-label={`Network: ${tip}`}
           aria-expanded={popover}
-          className="chip flex w-full flex-col items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-fg/10"
+          className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-fg/[0.07] bg-fg/[0.04] transition-colors hover:bg-fg/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         >
-          <span className="flex h-[30px] items-center">
-            <SignalBars level={level} />
-          </span>
+          <StatusDot level={level} />
         </button>
         {popover && (
           <Popover anchorRef={buttonRef} onClose={() => setPopover(false)}>
@@ -155,21 +193,27 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
       onClick={toggle}
       title={expanded ? 'Hide network details' : 'Show network details'}
       aria-expanded={expanded}
-      className="chip flex w-full flex-col gap-1.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-fg/10"
+      className="chip flex w-full flex-col rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-fg/10"
     >
-      {expanded && (
-        <div className="w-full border-b border-fg/10 pb-2 pt-0.5 animate-fade-in">
+      <Collapse open={expanded}>
+        <div className="mb-1.5 w-full border-b border-fg/10 pb-2 pt-0.5">
           <Details stats={stats} engine={engine} />
         </div>
-      )}
+      </Collapse>
       <div className="flex w-full items-center">
         <span className="flex h-[30px] items-center gap-2 overflow-hidden py-1.5">
           <SignalBars level={level} />
           <span className={cn('truncate text-[10px] font-semibold leading-[18px]', TONE_TEXT[level.tone])}>{level.label}</span>
         </span>
+        {/* Says the card opens: up while the details are hidden (they unfold above), down once they show. */}
+        <VIcon
+          name="chevron-down"
+          size={14}
+          className={cn('ml-auto text-muted transition-transform duration-200 ease-out motion-reduce:transition-none', !expanded && 'rotate-180')}
+        />
       </div>
-      {!expanded && (
-        <div className="flex w-full flex-col gap-1 pb-1">
+      <Collapse open={!expanded}>
+        <div className="mt-1.5 flex w-full flex-col gap-1 pb-1">
           <span className="flex min-w-0 items-center gap-1.5 text-accent" title="Outbound (upload)">
             <VIcon name="upload-speed" size={12} />
             <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.outbound)}</span>
@@ -179,7 +223,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
             <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.inbound)}</span>
           </span>
         </div>
-      )}
+      </Collapse>
     </button>
   )
 }
