@@ -6,6 +6,7 @@
  * design leaves out: inbound and outbound speed with labels, what moved this
  * session and which DHT the engine is on. In the expanded sidebar the
  * extension unfolds in place above the card (and the choice is remembered).
+ * Under it sits Pearkit's "Pause all transfers", disabled until pause is built.
  * In the folded sidebar it is Pearkit's NetworkStatusCard `compact`: a 34px
  * square with a status dot (glowing when connected, breathing while
  * connecting), the state and peer count in its tooltip; clicking it opens the
@@ -188,42 +189,56 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
   }
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      title={expanded ? 'Hide network details' : 'Show network details'}
-      aria-expanded={expanded}
-      className="chip flex w-full flex-col rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-fg/10"
-    >
-      <Collapse open={expanded}>
-        <div className="mb-1.5 w-full border-b border-fg/10 pb-2 pt-0.5">
-          <Details stats={stats} engine={engine} />
+    <div className="chip flex w-full flex-col rounded-lg">
+      <button
+        type="button"
+        onClick={toggle}
+        title={expanded ? 'Hide network details' : 'Show network details'}
+        aria-expanded={expanded}
+        className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-fg/10"
+      >
+        <Collapse open={expanded}>
+          <div className="mb-1.5 w-full border-b border-fg/10 pb-2 pt-0.5">
+            <Details stats={stats} engine={engine} />
+          </div>
+        </Collapse>
+        <div className="flex w-full items-center">
+          <span className="flex h-[30px] items-center gap-2 overflow-hidden py-1.5">
+            <SignalBars level={level} />
+            <span className={cn('truncate text-[10px] font-semibold leading-[18px]', TONE_TEXT[level.tone])}>{level.label}</span>
+          </span>
+          {/* Says the card opens: up while the details are hidden (they unfold above), down once they show. */}
+          <VIcon
+            name="chevron-down"
+            size={14}
+            className={cn('ml-auto text-muted transition-transform duration-200 ease-out motion-reduce:transition-none', !expanded && 'rotate-180')}
+          />
         </div>
-      </Collapse>
-      <div className="flex w-full items-center">
-        <span className="flex h-[30px] items-center gap-2 overflow-hidden py-1.5">
-          <SignalBars level={level} />
-          <span className={cn('truncate text-[10px] font-semibold leading-[18px]', TONE_TEXT[level.tone])}>{level.label}</span>
-        </span>
-        {/* Says the card opens: up while the details are hidden (they unfold above), down once they show. */}
-        <VIcon
-          name="chevron-down"
-          size={14}
-          className={cn('ml-auto text-muted transition-transform duration-200 ease-out motion-reduce:transition-none', !expanded && 'rotate-180')}
-        />
+        <Collapse open={!expanded}>
+          <div className="mt-1.5 flex w-full flex-col gap-1 pb-1">
+            <span className="flex min-w-0 items-center gap-1.5 text-accent" title="Outbound (upload)">
+              <VIcon name="upload-speed" size={12} />
+              <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.outbound)}</span>
+            </span>
+            <span className="flex min-w-0 items-center gap-1.5 text-inbound" title="Inbound (download)">
+              <VIcon name="download-speed" size={12} />
+              <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.inbound)}</span>
+            </span>
+          </div>
+        </Collapse>
+      </button>
+      {/* Pearkit NetworkStatusCard's action (Button subtle, sm). Pause is not built yet: shown, not pressable. */}
+      <div className="px-2 pb-2">
+        <button
+          type="button"
+          disabled
+          title="Pause is coming soon"
+          className="flex h-7 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-md bg-fg/5 px-3 text-[13px] font-semibold leading-5 text-fg opacity-50"
+        >
+          <VIcon name="pause" size={13} />
+          Pause all transfers
+        </button>
       </div>
-      <Collapse open={!expanded}>
-        <div className="mt-1.5 flex w-full flex-col gap-1 pb-1">
-          <span className="flex min-w-0 items-center gap-1.5 text-accent" title="Outbound (upload)">
-            <VIcon name="upload-speed" size={12} />
-            <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.outbound)}</span>
-          </span>
-          <span className="flex min-w-0 items-center gap-1.5 text-inbound" title="Inbound (download)">
-            <VIcon name="download-speed" size={12} />
-            <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.inbound)}</span>
-          </span>
-        </div>
-      </Collapse>
-    </button>
+    </div>
   )
 }

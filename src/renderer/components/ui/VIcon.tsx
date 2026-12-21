@@ -27,6 +27,7 @@ import grid2 from '../../assets/icons/vuesax/grid-2.svg'
 import grid4 from '../../assets/icons/vuesax/grid-4.svg'
 import importIcon from '../../assets/icons/vuesax/import.svg'
 import more2 from '../../assets/icons/vuesax/more-2.svg'
+import pause from '../../assets/icons/vuesax/pause.svg'
 import profile2user from '../../assets/icons/vuesax/profile-2user.svg'
 import rowVertical from '../../assets/icons/vuesax/row-vertical.svg'
 import searchNormal from '../../assets/icons/vuesax/search-normal.svg'
@@ -58,6 +59,7 @@ const SOURCES = {
   'grid-4': grid4,
   import: importIcon,
   'more-2': more2,
+  pause,
   'profile-2user': profile2user,
   'row-vertical': rowVertical,
   'search-normal': searchNormal,
