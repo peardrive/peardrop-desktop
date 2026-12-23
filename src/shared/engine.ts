@@ -46,6 +46,8 @@ export interface NetworkStats {
    * bootstrap server answers a ping; null until the first check.
    */
   reachable: boolean | null
+  /** The DHT servers in use, as "host:port" (custom nodes, or the public ones). */
+  dhtServers: string[]
   at: number
 }
 
@@ -57,5 +59,6 @@ export const EMPTY_NETWORK_STATS: NetworkStats = {
   totalIn: 0,
   totalOut: 0,
   reachable: null,
+  dhtServers: [],
   at: 0
 }

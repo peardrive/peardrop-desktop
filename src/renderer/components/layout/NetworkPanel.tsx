@@ -69,12 +69,11 @@ function WifiIcon({ level }: { level: NetworkLevel }) {
 const speedText = (bps: number) => formatSpeed(bps) || '0 B/s'
 
 function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus | null }) {
-  // One line per bootstrap node, so a host:port is never split across lines.
-  const networkLines = !engine
-    ? ['—']
-    : engine.bootstrapSource === 'public' || engine.bootstrap.length === 0
-      ? [engine.bootstrapSource === 'public' ? 'Public DHT' : 'Custom bootstrap']
-      : engine.bootstrap.map((node) => formatBootstrapList([node]))
+  // Hidden until asked for, so a screenshot or a screen share does not give it away.
+  const [showAddress, setShowAddress] = useState(false)
+  const source = !engine ? '—' : engine.bootstrapSource === 'public' ? 'Public DHT' : 'Custom bootstrap'
+  // One line per DHT server, so a host:port is never split across lines.
+  const servers = stats.dhtServers.length ? stats.dhtServers : (engine?.bootstrap ?? []).map((node) => formatBootstrapList([node]))
   const rows: Array<[string, React.ReactNode, string?]> = [
     [
       'Inbound',
@@ -101,19 +100,40 @@ function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus 
           <dd className="tabular min-w-0 truncate text-right font-semibold text-fg">{v}</dd>
         </div>
       ))}
-      {/* Label above the value: a host:port list needs the full width and
-          wraps instead of being cut off. */}
-      <div className="flex min-w-0 flex-col gap-0.5" title={networkLines.join(', ')}>
-        <dt className="flex items-center gap-1 font-medium text-muted">
-          <VIcon name="globe" size={11} />
-          Network
-        </dt>
-        {networkLines.map((line) => (
-          <dd key={line} className="tabular font-semibold text-fg [overflow-wrap:anywhere]">
-            {line}
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <dt className="shrink-0 font-medium text-muted">Network</dt>
+        <dd className="min-w-0 truncate text-right font-semibold text-fg">{source}</dd>
+      </div>
+      {/* The DHT servers, hidden until asked for. Full width: a host:port wraps instead of being cut off. */}
+      {servers.length > 0 &&
+        (showAddress ? (
+          <dd className="flex flex-col gap-0.5 rounded-md bg-fg/5 px-2 py-1.5">
+            {servers.map((server) => (
+              <span key={server} className="tabular font-semibold text-fg [overflow-wrap:anywhere]">
+                {server}
+              </span>
+            ))}
+            <button
+              type="button"
+              onClick={() => setShowAddress(false)}
+              className="mt-0.5 flex items-center gap-1 self-end rounded font-semibold text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            >
+              <VIcon name="eye-off-solid" size={12} />
+              Hide
+            </button>
+          </dd>
+        ) : (
+          <dd>
+            <button
+              type="button"
+              onClick={() => setShowAddress(true)}
+              className="flex w-full items-center justify-center gap-1.5 rounded-md bg-fg/5 px-2 py-1.5 font-semibold text-muted transition-colors hover:bg-fg/[0.08] hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            >
+              <VIcon name="eye-solid" size={12} />
+              {servers.length === 1 ? 'Show address' : 'Show addresses'}
+            </button>
           </dd>
         ))}
-      </div>
     </dl>
   )
 }
@@ -142,6 +162,9 @@ function Collapse({ open, children }: { open: boolean; children: React.ReactNode
   return (
     <div
       aria-hidden={!open}
+      // Folded content (the DHT address button) is skipped by Tab and clicks.
+      // React 18 does not type `inert`; an empty string sets the plain HTML attribute.
+      {...(open ? {} : ({ inert: '' } as Record<string, string>))}
       className={cn(
         'grid w-full transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
         open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
@@ -214,6 +237,14 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
   return (
     // The hover highlight covers the whole card, Pause button included.
     <div className="chip flex w-full flex-col rounded-lg transition-colors hover:bg-fg/10">
+      {/* Outside the toggle button: the details hold their own button (show / hide the DHT address). */}
+      <Collapse open={expanded}>
+        <div className="px-2 pt-2">
+          <div className="w-full border-b border-fg/10 pb-2">
+            <Details stats={stats} engine={engine} />
+          </div>
+        </div>
+      </Collapse>
       <button
         type="button"
         onClick={toggle}
@@ -221,11 +252,6 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
         aria-expanded={expanded}
         className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
-        <Collapse open={expanded}>
-          <div className="mb-1.5 w-full border-b border-fg/10 pb-2 pt-0.5">
-            <Details stats={stats} engine={engine} />
-          </div>
-        </Collapse>
         <div className="flex w-full items-center">
           <span className="flex h-[30px] items-center gap-2 overflow-hidden py-1.5">
             <WifiIcon level={level} />

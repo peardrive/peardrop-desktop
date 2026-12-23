@@ -22,7 +22,6 @@ import directboxSend from '../../assets/icons/vuesax/directbox-send.svg'
 import downloadSpeed from '../../assets/icons/vuesax/download-speed.svg'
 import exportIcon from '../../assets/icons/vuesax/export.svg'
 import filterSquare from '../../assets/icons/vuesax/filter-square.svg'
-import globe from '../../assets/icons/vuesax/globe.svg'
 import grid1 from '../../assets/icons/vuesax/grid-1.svg'
 import grid2 from '../../assets/icons/vuesax/grid-2.svg'
 import grid4 from '../../assets/icons/vuesax/grid-4.svg'
@@ -40,6 +39,8 @@ import star from '../../assets/icons/vuesax/star.svg'
 import uploadSpeed from '../../assets/icons/vuesax/upload-speed.svg'
 import wifi from '../../assets/icons/vuesax/wifi.svg'
 import wifiSlash from '../../assets/icons/vuesax/wifi-slash.svg'
+import eyeOffSolid from '../../assets/icons/phosphor/eye-off-solid.svg'
+import eyeSolid from '../../assets/icons/phosphor/eye-solid.svg'
 import starSolid from '../../assets/icons/phosphor/star-solid.svg'
 import viewExpanded from '../../assets/icons/pd/view-expanded.svg'
 import viewGrid from '../../assets/icons/pd/view-grid.svg'
@@ -55,9 +56,10 @@ const SOURCES = {
   'directbox-send-bold': directboxSendBold,
   'download-speed': downloadSpeed,
   export: exportIcon,
+  /** Pearkit show / hide glyphs (the DHT address in the network details). */
+  'eye-solid': eyeSolid,
+  'eye-off-solid': eyeOffSolid,
   'filter-square': filterSquare,
-  /** Pearkit network glyphs: the DHT row, and no connection. */
-  globe,
   /** Pearkit Library icons: All Shares · Sharing now · Received · Favorites. */
   'grid-1': grid1,
   'grid-2': grid2,

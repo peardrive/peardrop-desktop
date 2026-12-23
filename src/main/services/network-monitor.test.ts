@@ -8,6 +8,7 @@ function counters() {
     bytesIn: 0,
     bytesOut: 0,
     reachable: true as boolean | null,
+    dhtServers: ['127.0.0.1:8787'],
     generation: 1
   }
   return { c, engine: { networkCounters: () => ({ ...c }) } }

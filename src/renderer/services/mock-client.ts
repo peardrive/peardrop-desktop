@@ -98,6 +98,7 @@ export function createMockClient(): PeardropApi {
     totalIn: 0,
     totalOut: 0,
     reachable: true,
+    dhtServers: ['node1.hyperdht.org:49737', 'node2.hyperdht.org:49737', 'node3.hyperdht.org:49737'],
     at: now
   }
   setInterval(() => {

@@ -959,7 +959,8 @@ export class HyperdriveBackend implements TransferBackend {
       connections,
       bytesIn: this.bytesIn,
       bytesOut: this.bytesOut,
-      reachable: this.probe?.reachable ?? null
+      reachable: this.probe?.reachable ?? null,
+      dhtServers: this.probe?.servers ?? []
     }
   }
 
