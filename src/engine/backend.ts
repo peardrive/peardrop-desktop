@@ -70,6 +70,8 @@ export interface NetworkCounters {
   bytesOut: number
   /** Whether a DHT bootstrap server answers a ping; null until first checked. */
   reachable: boolean | null
+  /** The DHT servers in use, as "host:port". */
+  dhtServers: string[]
 }
 
 export interface BackendContext {

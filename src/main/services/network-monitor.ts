@@ -87,12 +87,14 @@ export class NetworkMonitor extends EventEmitter {
       totalIn: c.bytesIn,
       totalOut: c.bytesOut,
       reachable: this.isOnline() ? c.reachable : false,
+      dhtServers: c.dhtServers,
       at: now
     }
     const changed =
       next.peers !== this.stats.peers ||
       next.connections !== this.stats.connections ||
       next.reachable !== this.stats.reachable ||
+      next.dhtServers.join() !== this.stats.dhtServers.join() ||
       next.inbound !== this.stats.inbound ||
       next.outbound !== this.stats.outbound
     this.stats = next

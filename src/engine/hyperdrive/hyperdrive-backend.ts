@@ -63,6 +63,8 @@ import {
 const STALE_DOWNLOAD_MS = 5 * 60 * 1000
 /** A cancel must always resolve, even if the engine is stuck. */
 const CANCEL_SAFETY_NET_MS = 4000
+/** How long a pause waits for a running download loop to unwind before stopping its drive anyway. */
+const PAUSE_WAIT_MS = 10_000
 /** A link preview lists this many files; the rest is a count. */
 const PREVIEW_FILES = 50
 
@@ -113,6 +115,11 @@ export class HyperdriveBackend implements TransferBackend {
 
   // Download bookkeeping (formerly module state in main.js).
   private readonly cancelledDownloads = new Set<string>()
+  /**
+   * Downloads being paused: their loop stops like a cancel, but the files and the entry stay
+   * (state PAUSED) and Resume continues into the same files. Cleared when the loop has unwound.
+   */
+  private readonly pausedDownloads = new Set<string>()
   /** driveId -> timestamp the loop started. */
   private readonly activeDownloads = new Map<string, number>()
   /** driveId -> where the download writes, recorded before the first byte. */
@@ -685,7 +692,7 @@ export class HyperdriveBackend implements TransferBackend {
         shareName: session.shareName,
         fileNames,
         onProgress: (data) => {
-          if (this.cancelledDownloads.has(driveId)) return
+          if (this.cancelledDownloads.has(driveId) || this.pausedDownloads.has(driveId)) return
           this.emit({
             type: 'transfer-progress',
             driveId,
@@ -706,7 +713,7 @@ export class HyperdriveBackend implements TransferBackend {
           })
         },
         onError: (data) => this.log.warn('File error', data),
-        isCancelled: () => this.cancelledDownloads.has(driveId),
+        isCancelled: () => this.cancelledDownloads.has(driveId) || this.pausedDownloads.has(driveId),
         onRoot: (root, isOwnFolder) => this.downloadRoots.set(driveId, { root, isOwnFolder }),
         onFileStart: ({ key, path: target }) => {
           const started = this.startedPaths.get(driveId) || {}
@@ -801,6 +808,18 @@ export class HyperdriveBackend implements TransferBackend {
     } catch (error) {
       this.activeDownloads.delete(driveId)
       this.downloadAborters.delete(driveId)
+      // Paused, not cancelled: keep every file and note where each one was being written, so
+      // Resume (even after a restart) continues into the same files instead of new copies.
+      if (this.pausedDownloads.has(driveId)) {
+        this.pausedDownloads.delete(driveId)
+        await this.rememberPartials(
+          driveId,
+          Object.entries(this.startedPaths.get(driveId) || {}).map(([key, p]) => ({ key, path: p }))
+        )
+        this.downloadRoots.delete(driveId)
+        this.log.info('Download paused', { driveId })
+        return { success: false, paused: true, error: 'Download paused' }
+      }
       // If the user asked to cancel, ANY failure from here is the cancellation.
       if ((error as { cancelled?: boolean })?.cancelled || this.cancelledDownloads.has(driveId)) {
         this.cancelledDownloads.delete(driveId)
@@ -940,13 +959,38 @@ export class HyperdriveBackend implements TransferBackend {
       connections,
       bytesIn: this.bytesIn,
       bytesOut: this.bytesOut,
-      reachable: this.probe?.reachable ?? null
+      reachable: this.probe?.reachable ?? null,
+      dhtServers: this.probe?.servers ?? []
     }
   }
 
   async pause(driveId: string) {
     if (!driveId) return { success: false, error: 'Missing drive id' }
     this.log.info('Pausing drive', { driveId })
+    // A download still running: stop its loop first (it keeps its files, see download()), then
+    // stop the drive. Stopping the drive under a running loop would fail the download instead.
+    if (this.activeDownloads.has(driveId)) {
+      this.pausedDownloads.add(driveId)
+      const abort = this.downloadAborters.get(driveId)
+      if (abort) {
+        this.downloadAborters.delete(driveId)
+        try {
+          abort()
+        } catch (err) {
+          this.log.warn('Abort on pause failed', (err as Error).message)
+        }
+      }
+      const deadline = Date.now() + PAUSE_WAIT_MS
+      while (this.activeDownloads.has(driveId) && Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 50))
+      }
+      if (this.activeDownloads.has(driveId)) {
+        this.log.warn('Download loop did not stop for the pause — stopping its drive anyway', { driveId })
+      } else {
+        // The loop finished on its own before the pause reached it: nothing left to mark.
+        this.pausedDownloads.delete(driveId)
+      }
+    }
     // No longer announced: it has left the swarm.
     this.announced.delete(driveId)
     if (this.manager.activeDrives.get(driveId)) {

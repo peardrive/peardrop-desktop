@@ -73,6 +73,15 @@ export interface Preferences {
     /** Width of the open sidebar in px (dragged with the divider at its right edge). */
     sidebarWidth: number
   }
+  transfers: {
+    /**
+     * What "Pause all transfers" paused, so "Resume all transfers" brings back exactly that, also
+     * after a restart. `download`: a download that was still in progress (Resume continues it into
+     * the same files); otherwise a share or a finished download (Resume seeds it again). Empty =
+     * nothing paused.
+     */
+    pausedAll: PausedTransfer[]
+  }
   background: {
     /** Closing the window keeps PearDrop running in the tray / menu bar. */
     closeToTray: boolean
@@ -83,13 +92,36 @@ export interface Preferences {
   }
 }
 
+export interface PausedTransfer {
+  id: string
+  download: boolean
+}
+
+/** Keeps the saved list sane: ids as strings, no repeats, at most this many. */
+const PAUSED_ALL_MAX = 5000
+
+function pausedList(value: unknown): PausedTransfer[] {
+  if (!Array.isArray(value)) return []
+  const seen = new Set<string>()
+  const out: PausedTransfer[] = []
+  for (const v of value) {
+    const id = v && typeof v === 'object' ? (v as { id?: unknown }).id : undefined
+    if (typeof id !== 'string' || !id || seen.has(id)) continue
+    seen.add(id)
+    out.push({ id, download: (v as { download?: unknown }).download === true })
+    if (out.length >= PAUSED_ALL_MAX) break
+  }
+  return out
+}
+
 export const DEFAULT_PREFERENCES: Preferences = {
   version: 1,
   appearance: { theme: 'void', uiScale: UI_SCALE_DEFAULT_STEP },
   network: { bootstrap: '' },
   list: { view: 'list', tileSize: 'medium', sortField: 'recent', sortDirection: 'desc' },
   diagnostics: { debug: false },
-  layout: { sidebarCollapsed: false, networkDetails: false, sidebarWidth: 160 },
+  layout: { sidebarCollapsed: false, networkDetails: false, sidebarWidth: 236 },
+  transfers: { pausedAll: [] },
   background: { closeToTray: true, openAtLogin: false, trayNoticeShown: false }
 }
 
@@ -100,8 +132,11 @@ export type PreferencesPatch = {
 
 const bool = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback)
 
-/** Open sidebar width range in px; 160 is the Figma width. */
-export const SIDEBAR_WIDTH = { min: 140, default: 160, max: 320 } as const
+/**
+ * Open sidebar width range in px. 236 is Pearkit's Sidebar width; 232 is the narrowest where the
+ * Send and Receive buttons fit side by side with their labels. Narrower than that, the sidebar folds.
+ */
+export const SIDEBAR_WIDTH = { min: 232, default: 236, max: 320 } as const
 
 const num = (value: unknown, fallback: number, min: number, max: number, round = false): number => {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
@@ -138,6 +173,9 @@ export function sanitizePreferences(input: unknown): Preferences {
       sidebarCollapsed: bool(src.layout?.sidebarCollapsed, d.layout.sidebarCollapsed),
       networkDetails: bool(src.layout?.networkDetails, d.layout.networkDetails),
       sidebarWidth: num(src.layout?.sidebarWidth, d.layout.sidebarWidth, SIDEBAR_WIDTH.min, SIDEBAR_WIDTH.max, true)
+    },
+    transfers: {
+      pausedAll: pausedList(src.transfers?.pausedAll)
     },
     background: {
       closeToTray: bool(src.background?.closeToTray, d.background.closeToTray),

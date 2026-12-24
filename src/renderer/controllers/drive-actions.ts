@@ -2,14 +2,16 @@
  * What every card button and menu item does. Components call
  * `runRowAction` / `runMenuAction` and never reach the client directly.
  */
-import { displayTitle, isClearable, isGroup, type DriveView, type MenuAction, type RowAction } from '../lib/drive-model'
+import type { PausedTransfer } from '@shared/preferences'
+import { displayTitle, isClearable, isGroup, type DriveStatus, type DriveView, type MenuAction, type RowAction } from '../lib/drive-model'
 import { api } from '../services/client'
 import { drivesStore } from '../stores/drives-store'
 import { useMetaStore } from '../stores/meta-store'
+import { useSettingsStore } from '../stores/settings-store'
 import { toast } from '../stores/toast-store'
 import { uiStore } from '../stores/ui-store'
 import { armInitiatingWatchdog, clearInitiatingWatchdog, reconcileMissingFiles } from './library'
-import { cancelPlaceholder, redownload, resumeInterrupted, searchNow } from './receive'
+import { cancelPlaceholder, redownload, resumeInterrupted, runDownload, searchNow, userStarted } from './receive'
 import { reshare } from './share'
 
 const UNDO_SECONDS = 5
@@ -243,6 +245,84 @@ export async function resumeAll() {
   if (!targets.length) return toast.info('Nothing to resume')
   for (const d of targets) await resumeDrive(d)
   toast.success(`Resuming ${targets.length} item${targets.length !== 1 ? 's' : ''}`)
+}
+
+// ── Pause / Resume all transfers (network card) ──────────────────────────
+
+/** What "Pause all transfers" stops: live shares, seeding downloads and downloads in progress. */
+const PAUSABLE: readonly DriveStatus[] = ['sharing', 'initiating', 'downloading']
+
+const pausedAll = () => useSettingsStore.getState().preferences.transfers.pausedAll
+const savePausedAll = (list: PausedTransfer[]) => useSettingsStore.getState().updatePreferences({ transfers: { pausedAll: list } })
+
+/** True while something paused by "Pause all transfers" is still waiting for "Resume all transfers". */
+export function isAllPaused(list: PausedTransfer[], drives: Record<string, DriveView>): boolean {
+  return list.some((p) => drives[p.id]?.status === 'inactive')
+}
+
+/** Called after each transfer is handled: how many are done out of how many. */
+export type BulkProgress = (done: number, total: number) => void
+
+export async function pauseAllTransfers(onProgress?: BulkProgress) {
+  const targets = Object.values(drivesStore().drives).filter((d) => !d.isPlaceholder && PAUSABLE.includes(d.status))
+  if (!targets.length) return toast.info('Nothing is transferring')
+  const paused: PausedTransfer[] = []
+  onProgress?.(0, targets.length)
+  // All at once, like the engine's own stopAll: each pause mostly waits on the DHT to take the
+  // announce down, so one after another took seconds per drive. The button fills as each finishes.
+  let done = 0
+  await Promise.all(
+    targets.map(async (d) => {
+      // Only a download still in progress resumes by downloading again (into the same files). A
+      // finished one, seeding, resumes like a share: re-running its download would copy every file.
+      const download = d.kind === 'download' && d.status === 'downloading'
+      // Not "asked for" any more: a reconnect must not restart it behind the pause.
+      userStarted.delete(d.id)
+      const res = await api().transfers.pause(d.id).catch(() => null)
+      if (res?.success) {
+        drivesStore().setAnnounced(d.id, false)
+        clearInitiatingWatchdog(d.id)
+        drivesStore().patch(d.id, { status: 'inactive', speed: 0 })
+        paused.push({ id: d.id, download })
+      }
+      onProgress?.(++done, targets.length)
+    })
+  )
+  // Keep anything an earlier Pause all left paused, so one Resume brings back both.
+  const kept = pausedAll().filter((p) => !paused.some((n) => n.id === p.id))
+  await savePausedAll([...kept, ...paused])
+  const n = paused.length
+  if (n < targets.length) toast.error(`Paused ${n} of ${targets.length} transfers`)
+  else toast.success(`Paused ${n} transfer${n !== 1 ? 's' : ''}`)
+}
+
+export async function resumeAllTransfers(onProgress?: BulkProgress) {
+  const list = pausedAll()
+  await savePausedAll([])
+  const drives = drivesStore().drives
+  // Gone from the list, or already resumed from its own card: nothing to do for those.
+  const targets = list.filter((p) => drives[p.id]?.status === 'inactive')
+  const n = targets.length
+  onProgress?.(0, n)
+  // All at once, as before; the button fills as each one has been handed back.
+  let done = 0
+  const tick = () => onProgress?.(++done, n)
+  await Promise.all(
+    targets.map(async (p) => {
+      const d = drives[p.id]
+      if (p.download) {
+        // Continue into the same files: rejoin, then the download picks up where it stopped.
+        drivesStore().patch(d.id, { status: 'connecting', speed: 0 })
+        userStarted.add(d.id)
+        void runDownload(d.id)
+      } else {
+        await resumeDrive(d).catch(() => undefined)
+      }
+      tick()
+    })
+  )
+  if (n) toast.success(`Resuming ${n} transfer${n !== 1 ? 's' : ''}`)
+  else toast.info('Nothing to resume')
 }
 
 export function confirmClearCompleted() {

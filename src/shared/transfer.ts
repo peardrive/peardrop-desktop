@@ -127,6 +127,8 @@ export type DownloadResult =
       error?: string
       errorDetail?: TransferErrorDetail
       cancelled?: boolean
+      /** Stopped by a pause: files kept, the drive is PAUSED until resumed. */
+      paused?: boolean
       /** Connected, but the file list has not arrived yet — keep waiting. */
       notReady?: boolean
       /** Another download loop already owns this drive. */

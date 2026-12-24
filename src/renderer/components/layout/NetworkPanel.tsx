@@ -1,15 +1,20 @@
 /**
  * NetworkPanel — the status card at the bottom of the sidebar.
  *
- * Compact (Figma): signal bars + state, then outbound and inbound speed
+ * Compact (Figma): Wi-Fi icon + state, then outbound and inbound speed
  * stacked in a column. Clicking it opens the extension with the details the
  * design leaves out: inbound and outbound speed with labels, what moved this
  * session and which DHT the engine is on. In the expanded sidebar the
- * extension unfolds in place above the card (and the choice is remembered);
- * in the folded sidebar the card shows the bars and the details open in a
- * popover beside it.
+ * extension unfolds in place above the card (and the choice is remembered).
+ * Under it sits Pearkit's "Pause all transfers": it pauses every live share,
+ * seeding download and download in progress, then reads "Resume all
+ * transfers" until those are resumed (see controllers/drive-actions.ts).
+ * In the folded sidebar it is Pearkit's NetworkStatusCard `compact`: a 34px
+ * square with a status dot (glowing when connected, breathing while
+ * connecting), the state and peer count in its tooltip; clicking it opens the
+ * details in a popover beside it.
  *
- * The bars follow networkLevel(): Not reachable (no network, or no DHT
+ * The icon's colour follows networkLevel(): Not reachable (no network, or no DHT
  * bootstrap server answers), Reachable (the DHT answers) and Connected (a
  * peer connection is open).
  *
@@ -23,36 +28,52 @@ import { useMemo, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { formatBootstrapList } from '@shared/bootstrap'
 import type { EngineStatus, NetworkStats } from '@shared/engine'
+import { isAllPaused, pauseAllTransfers, resumeAllTransfers } from '../../controllers/drive-actions'
 import { useDismiss } from '../../hooks/useDismiss'
 import { cn } from '../../lib/cn'
 import { formatBytes, formatSpeed } from '../../lib/format'
 import { networkLevel, type NetworkLevel } from '../../lib/network-level'
+import { useDrivesStore } from '../../stores/drives-store'
 import { useNetworkStore } from '../../stores/network-store'
 import { useSettingsStore } from '../../stores/settings-store'
 import { VIcon } from '../ui/VIcon'
 
 const TONE_TEXT = { online: 'text-online', warning: 'text-warning', danger: 'text-danger', muted: 'text-subtle' } as const
 
-/** Three rising bars; unlit bars stay faint. */
-function SignalBars({ level }: { level: NetworkLevel }) {
+const DOT_BG = { online: 'bg-online', warning: 'bg-warning', danger: 'bg-danger', muted: 'bg-subtle' } as const
+
+/** Pearkit StatusDot, 8px: glows when connected, breathes while connecting. */
+function StatusDot({ level }: { level: NetworkLevel }) {
   return (
-    <span className={cn('flex h-4 shrink-0 items-end gap-0.5', TONE_TEXT[level.tone])} aria-hidden>
-      {[6, 10, 14].map((h, i) => (
-        <span key={h} className={cn('w-0.5 rounded-[1px] bg-current', i >= level.bars && 'opacity-25')} style={{ height: h }} />
-      ))}
-    </span>
+    <span
+      aria-hidden
+      className={cn(
+        'h-2 w-2 shrink-0 rounded-full',
+        DOT_BG[level.tone],
+        level.label === 'Connected' && 'shadow-[0_0_6px_rgb(var(--pd-online)/0.7)]',
+        (level.label === 'Connecting' || level.label === 'Starting') && 'animate-breathe'
+      )}
+    />
+  )
+}
+
+const peersText = (n: number) => `${n} ${n === 1 ? 'peer' : 'peers'}`
+
+/** Wi-Fi in the state's colour; crossed out when not reachable. */
+function WifiIcon({ level }: { level: NetworkLevel }) {
+  return (
+    <VIcon name={level.label === 'Not reachable' ? 'wifi-slash' : 'wifi'} size={16} className={cn('shrink-0', TONE_TEXT[level.tone])} />
   )
 }
 
 const speedText = (bps: number) => formatSpeed(bps) || '0 B/s'
 
 function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus | null }) {
-  // One line per bootstrap node, so a host:port is never split across lines.
-  const networkLines = !engine
-    ? ['—']
-    : engine.bootstrapSource === 'public' || engine.bootstrap.length === 0
-      ? [engine.bootstrapSource === 'public' ? 'Public DHT' : 'Custom bootstrap']
-      : engine.bootstrap.map((node) => formatBootstrapList([node]))
+  // Hidden until asked for, so a screenshot or a screen share does not give it away.
+  const [showAddress, setShowAddress] = useState(false)
+  const source = !engine ? '—' : engine.bootstrapSource === 'public' ? 'Public DHT' : 'Custom bootstrap'
+  // One line per DHT server, so a host:port is never split across lines.
+  const servers = stats.dhtServers.length ? stats.dhtServers : (engine?.bootstrap ?? []).map((node) => formatBootstrapList([node]))
   const rows: Array<[string, React.ReactNode, string?]> = [
     [
       'Inbound',
@@ -79,16 +100,40 @@ function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus 
           <dd className="tabular min-w-0 truncate text-right font-semibold text-fg">{v}</dd>
         </div>
       ))}
-      {/* Label above the value: a host:port list needs the full width and
-          wraps instead of being cut off. */}
-      <div className="flex min-w-0 flex-col gap-0.5" title={networkLines.join(', ')}>
-        <dt className="font-medium text-muted">Network</dt>
-        {networkLines.map((line) => (
-          <dd key={line} className="tabular font-semibold text-fg [overflow-wrap:anywhere]">
-            {line}
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <dt className="shrink-0 font-medium text-muted">Network</dt>
+        <dd className="min-w-0 truncate text-right font-semibold text-fg">{source}</dd>
+      </div>
+      {/* The DHT servers, hidden until asked for. Full width: a host:port wraps instead of being cut off. */}
+      {servers.length > 0 &&
+        (showAddress ? (
+          <dd className="flex flex-col gap-0.5 rounded-md bg-fg/5 px-2 py-1.5">
+            {servers.map((server) => (
+              <span key={server} className="tabular font-semibold text-fg [overflow-wrap:anywhere]">
+                {server}
+              </span>
+            ))}
+            <button
+              type="button"
+              onClick={() => setShowAddress(false)}
+              className="mt-0.5 flex items-center gap-1 self-end rounded font-semibold text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            >
+              <VIcon name="eye-off-solid" size={12} />
+              Hide
+            </button>
+          </dd>
+        ) : (
+          <dd>
+            <button
+              type="button"
+              onClick={() => setShowAddress(true)}
+              className="flex w-full items-center justify-center gap-1.5 rounded-md bg-fg/5 px-2 py-1.5 font-semibold text-muted transition-colors hover:bg-fg/[0.08] hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            >
+              <VIcon name="eye-solid" size={12} />
+              {servers.length === 1 ? 'Show address' : 'Show addresses'}
+            </button>
           </dd>
         ))}
-      </div>
     </dl>
   )
 }
@@ -109,6 +154,27 @@ function Popover({ anchorRef, onClose, children }: { anchorRef: RefObject<HTMLEl
   )
 }
 
+/**
+ * Opens and closes its content by sliding its height (and fading it), so what sits next to it
+ * glides instead of jumping. Still with reduced motion.
+ */
+function Collapse({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      aria-hidden={!open}
+      // Folded content (the DHT address button) is skipped by Tab and clicks.
+      // React 18 does not type `inert`; an empty string sets the plain HTML attribute.
+      {...(open ? {} : ({ inert: '' } as Record<string, string>))}
+      className={cn(
+        'grid w-full transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
+        open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  )
+}
+
 export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
   const stats = useNetworkStore((s) => s.stats)
   const engine = useSettingsStore((s) => s.engine)
@@ -117,29 +183,48 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
   const [popover, setPopover] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const level = networkLevel(engine, stats)
+  const pausedList = useSettingsStore((s) => s.preferences.transfers.pausedAll)
+  // A boolean selector: progress ticks on other drives do not re-render the card.
+  const paused = useDrivesStore((s) => isAllPaused(pausedList, s.drives))
+  /** Pause / Resume in progress: which one, and how many transfers are done out of how many. */
+  const [job, setJob] = useState<{ kind: 'pause' | 'resume'; done: number; total: number } | null>(null)
+  const busy = job !== null
+  const run = async (kind: 'pause' | 'resume') => {
+    setJob({ kind, done: 0, total: 0 })
+    try {
+      await (kind === 'pause' ? pauseAllTransfers : resumeAllTransfers)((done, total) => setJob({ kind, done, total }))
+    } finally {
+      setJob(null)
+    }
+  }
+  const fill = job && job.total > 0 ? job.done / job.total : 0
+  const label = job
+    ? `${job.kind === 'pause' ? 'Pausing' : 'Resuming'}${job.total > 0 ? ` ${Math.min(job.done + 1, job.total)} of ${job.total}` : ''}…`
+    : paused
+      ? 'Resume all transfers'
+      : 'Pause all transfers'
   const toggle = () => (collapsed ? setPopover((o) => !o) : void update({ layout: { networkDetails: !expanded } }))
   const title = `${level.label} · ↓ ${speedText(stats.inbound)} · ↑ ${speedText(stats.outbound)}`
 
   if (collapsed) {
+    const tip = `${level.label} · ${peersText(stats.peers)}`
     return (
       <>
         <button
           ref={buttonRef}
           type="button"
           onClick={toggle}
-          title={title}
-          aria-label={`Network: ${title}`}
+          title={tip}
+          aria-label={`Network: ${tip}`}
           aria-expanded={popover}
-          className="chip flex w-full flex-col items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-fg/10"
+          className="flex h-[34px] w-[34px] items-center justify-center self-center rounded-lg border border-fg/[0.07] bg-fg/[0.04] transition-colors hover:bg-fg/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         >
-          <span className="flex h-[30px] items-center">
-            <SignalBars level={level} />
-          </span>
+          <StatusDot level={level} />
         </button>
         {popover && (
           <Popover anchorRef={buttonRef} onClose={() => setPopover(false)}>
             <div className="mb-2.5 flex items-center gap-2">
-              <SignalBars level={level} />
+              <WifiIcon level={level} />
               <span className={cn('text-[11px] font-semibold', TONE_TEXT[level.tone])}>{level.label}</span>
             </div>
             <Details stats={stats} engine={engine} />
@@ -150,36 +235,74 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
   }
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      title={expanded ? 'Hide network details' : 'Show network details'}
-      aria-expanded={expanded}
-      className="chip flex w-full flex-col gap-1.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-fg/10"
-    >
-      {expanded && (
-        <div className="w-full border-b border-fg/10 pb-2 pt-0.5 animate-fade-in">
-          <Details stats={stats} engine={engine} />
+    // The hover highlight covers the whole card, Pause button included.
+    <div className="chip flex w-full flex-col rounded-lg transition-colors hover:bg-fg/10">
+      {/* Outside the toggle button: the details hold their own button (show / hide the DHT address). */}
+      <Collapse open={expanded}>
+        <div className="px-2 pt-2">
+          <div className="w-full border-b border-fg/10 pb-2">
+            <Details stats={stats} engine={engine} />
+          </div>
         </div>
-      )}
-      <div className="flex w-full items-center">
-        <span className="flex h-[30px] items-center gap-2 overflow-hidden py-1.5">
-          <SignalBars level={level} />
-          <span className={cn('truncate text-[10px] font-semibold leading-[18px]', TONE_TEXT[level.tone])}>{level.label}</span>
-        </span>
+      </Collapse>
+      <button
+        type="button"
+        onClick={toggle}
+        title={expanded ? 'Hide network details' : 'Show network details'}
+        aria-expanded={expanded}
+        className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      >
+        <div className="flex w-full items-center">
+          <span className="flex h-[30px] items-center gap-2 overflow-hidden py-1.5">
+            <WifiIcon level={level} />
+            <span className={cn('truncate text-[10px] font-semibold leading-[18px]', TONE_TEXT[level.tone])}>{level.label}</span>
+          </span>
+          {/* Says the card opens: up while the details are hidden (they unfold above), down once they show. */}
+          <VIcon
+            name="chevron-down"
+            size={14}
+            className={cn('ml-auto text-muted transition-transform duration-200 ease-out motion-reduce:transition-none', !expanded && 'rotate-180')}
+          />
+        </div>
+        <Collapse open={!expanded}>
+          <div className="mt-1.5 flex w-full flex-col gap-1 pb-1">
+            <span className="flex min-w-0 items-center gap-1.5 text-accent" title="Outbound (upload)">
+              <VIcon name="upload-speed" size={12} />
+              <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.outbound)}</span>
+            </span>
+            <span className="flex min-w-0 items-center gap-1.5 text-inbound" title="Inbound (download)">
+              <VIcon name="download-speed" size={12} />
+              <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.inbound)}</span>
+            </span>
+          </div>
+        </Collapse>
+      </button>
+      {/* Pearkit NetworkStatusCard's action (Button subtle, sm): Pause all / Resume all transfers. */}
+      <div className="px-2 pb-2">
+        <button
+          type="button"
+          onClick={() => void run(paused ? 'resume' : 'pause')}
+          disabled={busy}
+          aria-busy={busy}
+          className={cn(
+            'relative flex h-7 w-full items-center justify-center gap-1.5 overflow-hidden rounded-md bg-fg/5 px-3 text-[13px] font-semibold leading-5 text-fg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
+            busy ? 'cursor-progress' : 'hover:bg-fg/[0.08] active:bg-fg/[0.12]'
+          )}
+        >
+          {/* Fills left to right as each transfer is paused (or resumed). */}
+          {busy && (
+            <span
+              aria-hidden
+              className="absolute inset-y-0 left-0 bg-accent/25 transition-[width] duration-300 ease-out motion-reduce:transition-none"
+              style={{ width: `${fill * 100}%` }}
+            />
+          )}
+          <span className="relative flex items-center gap-1.5">
+            <VIcon name={(job ? job.kind === 'resume' : paused) ? 'play' : 'pause'} size={13} />
+            <span className="tabular">{label}</span>
+          </span>
+        </button>
       </div>
-      {!expanded && (
-        <div className="flex w-full flex-col gap-1 pb-1">
-          <span className="flex min-w-0 items-center gap-1.5 text-accent" title="Outbound (upload)">
-            <VIcon name="upload-speed" size={12} />
-            <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.outbound)}</span>
-          </span>
-          <span className="flex min-w-0 items-center gap-1.5 text-inbound" title="Inbound (download)">
-            <VIcon name="download-speed" size={12} />
-            <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.inbound)}</span>
-          </span>
-        </div>
-      )}
-    </button>
+    </div>
   )
 }

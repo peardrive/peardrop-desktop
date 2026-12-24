@@ -37,9 +37,16 @@ function publicBootstrapNodes(): BootstrapNode[] {
   })
 }
 
+/** The same nodes as people know them: "hostname:port". */
+function publicBootstrapNames(): string[] {
+  return HyperDHT.BOOTSTRAP.map((entry) => entry.slice(entry.indexOf('@') + 1))
+}
+
 export class NetworkProbe {
   /** null until the first check finishes. */
   reachable: boolean | null = null
+  /** The DHT servers this machine uses, as "host:port", for display. */
+  readonly servers: string[]
 
   private dht: HyperDHT | null = null
   private timer: NodeJS.Timeout | null = null
@@ -49,6 +56,7 @@ export class NetworkProbe {
 
   constructor(private readonly opts: NetworkProbeOptions) {
     this.targets = opts.bootstrap.length ? opts.bootstrap : publicBootstrapNodes()
+    this.servers = opts.bootstrap.length ? opts.bootstrap.map((n) => `${n.host}:${n.port}`) : publicBootstrapNames()
     this.pingTimeoutMs = opts.pingTimeoutMs ?? DEFAULT_PING_TIMEOUT_MS
   }
 

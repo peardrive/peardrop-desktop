@@ -29,13 +29,18 @@ export function useDrive(id: string | null | undefined): DriveItemModel | null {
   )
 }
 
+/** A share that is on right now: announced, or still announcing. */
+export function isSharingNow(d: Pick<DriveView, 'kind' | 'status'>): boolean {
+  return d.kind === 'share' && (d.status === 'sharing' || d.status === 'initiating')
+}
+
 /** Does a card belong to a sidebar list? */
-export function inTab(d: Pick<DriveItemModel, 'kind' | 'favorite'>, tab: ListTab): boolean {
+export function inTab(d: Pick<DriveItemModel, 'kind' | 'status' | 'favorite'>, tab: ListTab): boolean {
   switch (tab) {
     case 'all':
       return true
     case 'shares':
-      return d.kind === 'share'
+      return isSharingNow(d)
     case 'received':
       return d.kind === 'download'
     case 'favorites':
@@ -53,8 +58,8 @@ export function useTabCounts(): Record<ListTab, number> {
       const d = drives[id]
       if (!d) continue
       counts.all++
-      if (d.kind === 'share') counts.shares++
-      else counts.received++
+      if (isSharingNow(d)) counts.shares++
+      if (d.kind === 'download') counts.received++
       if (favorites.has(id)) counts.favorites++
     }
     return counts

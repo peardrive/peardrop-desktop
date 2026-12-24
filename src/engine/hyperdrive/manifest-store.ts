@@ -182,9 +182,14 @@ export class ManifestStore {
     return this.all().find((entry) => entry.key?.toLowerCase() === wanted) || null
   }
 
-  /** Add or replace a drive's entry and save. */
+  /**
+   * Add or replace a drive's entry and save. Replacing keeps what belongs to the drive rather than
+   * to this write: when it was first added, and the note of where an unfinished download was
+   * writing (so a resume after a restart continues into the same files instead of new copies).
+   */
   async add(input: AddDriveEntryInput): Promise<ManifestDriveEntry> {
     const driveId = (input.id || input.driveId) as string
+    const previous = this.drives[driveId]
 
     const entry: ManifestDriveEntry = {
       driveId,
@@ -200,7 +205,7 @@ export class ManifestStore {
       name: input.name || 'Untitled Share',
       shareLink: input.shareLink || `peardrop://${input.key}`,
 
-      createdAt: input.createdAt || Date.now(),
+      createdAt: input.createdAt || previous?.createdAt || Date.now(),
       isUpload: input.isUpload || false,
 
       stats: {
@@ -209,6 +214,10 @@ export class ManifestStore {
         peers: 0,
         ...input.stats
       }
+    }
+
+    if (previous?.partialPaths && Object.keys(previous.partialPaths).length) {
+      entry.partialPaths = { ...previous.partialPaths }
     }
 
     this.drives[driveId] = entry

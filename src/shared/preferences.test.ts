@@ -39,8 +39,8 @@ describe('preferences', () => {
     expect(step('default')).toBe(DEFAULT_PREFERENCES.appearance.uiScale)
     expect(step('toString')).toBe(DEFAULT_PREFERENCES.appearance.uiScale)
     expect(sanitizePreferences({ layout: { sidebarWidth: 9999 } }).layout.sidebarWidth).toBe(320)
-    expect(sanitizePreferences({ layout: { sidebarWidth: 10 } }).layout.sidebarWidth).toBe(140)
-    expect(sanitizePreferences({ layout: { sidebarWidth: 211.4 } }).layout.sidebarWidth).toBe(211)
+    expect(sanitizePreferences({ layout: { sidebarWidth: 10 } }).layout.sidebarWidth).toBe(232)
+    expect(sanitizePreferences({ layout: { sidebarWidth: 241.4 } }).layout.sidebarWidth).toBe(241)
   })
   it('maps steps to zoom factors around the original 100% at step 2', () => {
     expect(uiScaleFactor(0)).toBeCloseTo(0.9)

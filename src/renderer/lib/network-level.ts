@@ -1,5 +1,5 @@
 /**
- * What the network panel's signal bars say. Three states, by how far the
+ * What the network panel's Wi-Fi icon says. Three states, by how far the
  * app can actually reach:
  *
  *   Not reachable  no network, or no DHT bootstrap server answers a ping
