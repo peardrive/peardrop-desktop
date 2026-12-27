@@ -8,23 +8,36 @@
  *   [network status card]                        (NetworkPanel)
  *   [⚙ Settings]
  *
- * The user folds it with the toggle (remembered in preferences); on a
- * window narrower than SIDEBAR_FOLD_WIDTH it is always folded and the
- * toggle is hidden. Its width is dragged with the divider on its right edge
- * (Pearkit ResizeHandle): drag far left to fold, back out to unfold, ←/→ when
+ * Built from Pearkit's Sidebar, SidebarHeader, SidebarToggle, SidebarContent,
+ * SidebarFooter and Button. The user folds it with the toggle (remembered in
+ * preferences); on a window narrower than SIDEBAR_FOLD_WIDTH it is always
+ * folded and the toggle is hidden. Its width is dragged with Pearkit's divider
+ * on its right edge: drag far left to fold, back out to unfold, ←/→ when
  * focused, double-click or Enter for 236px.
  *
  *
  * @example <Sidebar collapsed={false} canToggle />
  */
-import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { View } from 'react-native'
+import {
+  Button,
+  Icon,
+  Sidebar as PearkitSidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarSpacer,
+  SidebarToggle,
+  Tooltip,
+  type IconName
+} from 'pearkit'
 import { SIDEBAR_WIDTH } from '@shared/preferences'
 import { openSend } from '../../controllers/share'
 import { useTabCounts } from '../../hooks/useDrives'
 import { cn } from '../../lib/cn'
 import { useSettingsStore } from '../../stores/settings-store'
 import { useUiStore, type ListTab } from '../../stores/ui-store'
-import { Icon, type IconName } from 'pearkit'
 import { NetworkPanel } from './NetworkPanel'
 import { MacWindowControls, useWindowFrame } from './WindowControls'
 
@@ -130,124 +143,17 @@ function SideButton({
   )
 }
 
-/** Pearkit Button, size lg: 36px tall, 10px corners, 14px semibold, 16px icon. */
-const PK_BUTTON =
-  'flex h-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[10px] text-[14px] font-semibold leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60'
-
 /** Room the list keeps beside an open sidebar while it is dragged wider. */
 const MIN_MAIN_WIDTH = 440
 
-/** Folded width: Pearkit Sidebar's icon rail (fits the Mac traffic lights). */
-const COLLAPSED_WIDTH = 76
-/** Pearkit Sidebar: dragging this far below the minimum width folds the sidebar. */
-const COLLAPSE_ON_DRAG = 60
-/** Pearkit Sidebar: arrow-key resize step. */
-const RESIZE_STEP = 16
-
-const clampWidth = (w: number) =>
-  Math.round(Math.max(SIDEBAR_WIDTH.min, Math.min(SIDEBAR_WIDTH.max, window.innerWidth - MIN_MAIN_WIDTH, w)))
-
-/**
- * Pearkit ResizeHandle on the sidebar's right edge. Drag to resize (saved on release); drag far left
- * to fold, back out to unfold; ←/→ when focused; double-click or Enter for the default width (unfolds).
- */
-function SidebarGutter({
-  width,
-  collapsed,
-  onResizing,
-  onDrag,
-  onDone,
-  onCollapse
-}: {
-  width: number
-  collapsed: boolean
-  onResizing(on: boolean): void
-  onDrag(w: number): void
-  onDone(w: number): void
-  onCollapse(folded: boolean): void
-}) {
-  const [active, setActive] = useState(false)
-  const drag = useRef<{ startX: number; startW: number; w: number; folded: boolean } | null>(null)
-
-  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || e.detail > 1) return
-    e.preventDefault()
-    e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = { startX: e.clientX, startW: collapsed ? COLLAPSED_WIDTH : width, w: width, folded: collapsed }
-    setActive(true)
-    onResizing(true)
-    document.documentElement.dataset.colDrag = ''
-  }
-  const onPointerMove = (e: ReactPointerEvent) => {
-    const d = drag.current
-    if (!d) return
-    // The button came up somewhere we never heard about (focus lost, OS gesture): stop here.
-    if (!(e.buttons & 1)) return end()
-    const raw = d.startW + e.clientX - d.startX
-    if (raw < SIDEBAR_WIDTH.min - COLLAPSE_ON_DRAG) {
-      if (!d.folded) {
-        d.folded = true
-        onCollapse(true)
-      }
-      return
-    }
-    if (d.folded && raw >= SIDEBAR_WIDTH.min - COLLAPSE_ON_DRAG / 2) {
-      d.folded = false
-      onCollapse(false)
-    }
-    if (!d.folded) {
-      d.w = clampWidth(raw)
-      onDrag(d.w)
-    }
-  }
-  const end = () => {
-    const d = drag.current
-    if (!d) return
-    drag.current = null
-    setActive(false)
-    onResizing(false)
-    delete document.documentElement.dataset.colDrag
-    onDone(d.w)
-  }
-  const reset = () => {
-    if (collapsed) onCollapse(false)
-    onDone(SIDEBAR_WIDTH.default)
-  }
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault()
-      if (collapsed) {
-        if (e.key === 'ArrowRight') onCollapse(false)
-        return
-      }
-      onDone(clampWidth(width + (e.key === 'ArrowRight' ? RESIZE_STEP : -RESIZE_STEP)))
-    }
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      reset()
-    }
-  }
-
-  return (
-    <div
-      className="pd-gutter no-drag"
-      data-active={active || undefined}
-      tabIndex={0}
-      role="separator"
-      aria-orientation="vertical"
-      aria-label="Resize sidebar"
-      aria-valuemin={SIDEBAR_WIDTH.min}
-      aria-valuemax={SIDEBAR_WIDTH.max}
-      aria-valuenow={collapsed ? COLLAPSED_WIDTH : width}
-      title="Drag to resize · drag left to fold · double-click to reset"
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={end}
-      onPointerCancel={end}
-      onLostPointerCapture={end}
-      onDoubleClick={reset}
-      onKeyDown={onKeyDown}
-    />
+/** Folded: a tooltip names an icon-only button. Open: the label is on the button. */
+function Labelled({ collapsed, label, children }: { collapsed: boolean; label: string; children: ReactNode }) {
+  return collapsed ? (
+    <Tooltip label={label} placement="right">
+      {children}
+    </Tooltip>
+  ) : (
+    <>{children}</>
   )
 }
 
@@ -263,9 +169,9 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
   const savedWidth = useSettingsStore((s) => s.preferences.layout.sidebarWidth)
   /** Width while the divider is held (not saved until it is let go). */
   const [dragWidth, setDragWidth] = useState<number | null>(null)
-  const [resizing, setResizing] = useState(false)
-  const width = dragWidth ?? savedWidth
   const setCollapsed = (folded: boolean) => void update({ layout: { sidebarCollapsed: folded } })
+  // The list keeps MIN_MAIN_WIDTH beside the sidebar, never squeezing the sidebar under its minimum.
+  const maxWidth = Math.max(SIDEBAR_WIDTH.min, Math.min(SIDEBAR_WIDTH.max, window.innerWidth - MIN_MAIN_WIDTH))
 
   const showList = (t: ListTab) => {
     setTab(t)
@@ -273,115 +179,71 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
   }
 
   return (
-    <aside
-      className={cn(
-        'relative flex h-full shrink-0 flex-col justify-between gap-3 border-r border-fg/[0.06] bg-gradient-to-b from-panel to-canvas px-3',
-        // Follow the pointer exactly while the divider is dragged; animate folding and unfolding (Pearkit: 160ms).
-        !resizing && 'transition-[width] duration-[160ms] ease-out',
-        collapsed ? 'py-3' : 'py-5'
-      )}
-      style={{ width: collapsed ? COLLAPSED_WIDTH : width }}
+    <PearkitSidebar
+      // The divider stays while folded, so dragging it back out unfolds the sidebar. Not on a window too narrow to unfold.
+      resizable={canToggle}
+      collapseOnDrag={canToggle ? undefined : false}
+      width={dragWidth ?? savedWidth}
+      defaultWidth={SIDEBAR_WIDTH.default}
+      minWidth={SIDEBAR_WIDTH.min}
+      maxWidth={maxWidth}
+      onWidthChange={setDragWidth}
+      onResizeEnd={(w) => void update({ layout: { sidebarWidth: w } }).finally(() => setDragWidth(null))}
+      collapsed={collapsed}
+      onCollapsedChange={setCollapsed}
     >
-      {/* Kept while folded too, so dragging it back out unfolds the sidebar. Not on a window too narrow to unfold. */}
-      {canToggle && (
-        <SidebarGutter
-          width={width}
-          collapsed={collapsed}
-          onResizing={setResizing}
-          onDrag={setDragWidth}
-          onCollapse={setCollapsed}
-          onDone={(w) => {
-            void update({ layout: { sidebarWidth: w } }).finally(() => setDragWidth(null))
-          }}
-        />
-      )}
-      <div className={cn('flex min-h-0 flex-col', collapsed ? 'items-center gap-3' : 'items-end gap-4')}>
-        {/* Title-bar row: window controls + sidebar toggle; the empty space drags the window. */}
-        <div
-          className={cn(
-            'drag-region -mx-3 flex w-[calc(100%+24px)]',
-            // Folded: the traffic lights keep their row (never a column), centred in the sidebar.
-            collapsed ? '-mt-3 flex-col items-center gap-3 px-0 pt-3' : '-mt-5 items-center justify-between gap-2 px-3 pt-5'
-          )}
-        >
-          {frame === 'mac' ? <MacWindowControls /> : !collapsed && <span aria-hidden />}
-          {canToggle ? (
-            // Pearkit SidebarToggle: IconButton xs (24px, 14px icon), the sidebar-left glyph mirrored when folded.
-            <button
-              type="button"
-              onClick={() => setCollapsed(!collapsed)}
-              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="no-drag flex h-6 w-6 items-center justify-center rounded-[6px] text-muted transition-colors hover:bg-fg/[0.06] hover:text-fg active:bg-fg/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-            >
-              <Icon name="sidebar-left" size={14} color="currentColor" style={collapsed ? { transform: [{ scaleX: -1 }] } : undefined} />
-            </button>
+      {/* Title-bar row: window controls + sidebar toggle. On a Mac (frameless) it also drags the window. */}
+      <SidebarHeader dragRegion={frame === 'mac'}>
+        {frame === 'mac' && <MacWindowControls />}
+        {!collapsed && <SidebarSpacer />}
+        {canToggle ? <SidebarToggle /> : !collapsed && <span className="h-6" aria-hidden />}
+      </SidebarHeader>
+
+      {/* Scrolls on a short window; the title-bar row above stays put. */}
+      <SidebarContent className={cn(collapsed ? 'gap-3' : 'gap-4')}>
+        {/* Send is primary with the glow, Receive secondary. Open: side by side with their labels.
+            Folded: only the arrows, one above the other. */}
+        <View className={cn('w-full gap-2', collapsed ? 'items-center' : 'flex-row')}>
+          <Labelled collapsed={collapsed} label="Send">
+            <Button variant="primary" size="lg" glow fill={!collapsed} icon="arrow-up" label={collapsed ? undefined : 'Send'} accessibilityLabel="Send" onPress={openSend} />
+          </Labelled>
+          <Labelled collapsed={collapsed} label="Receive">
+            <Button
+              variant="secondary"
+              size="lg"
+              fill={!collapsed}
+              icon="arrow-down"
+              label={collapsed ? undefined : 'Receive'}
+              accessibilityLabel="Receive"
+              onPress={() => openModal({ type: 'receive' })}
+            />
+          </Labelled>
+        </View>
+
+        <nav aria-label="Library" className={cn('flex w-full flex-col gap-0.5', collapsed && 'items-center')}>
+          {collapsed ? (
+            <div className="my-2.5 h-px w-6 bg-fg/10" aria-hidden />
           ) : (
-            !collapsed && <span className="h-6" aria-hidden />
+            <div role="heading" aria-level={2} className="w-full truncate px-2.5 pb-1.5 pt-3.5 text-[11px] font-semibold uppercase leading-4 tracking-[0.84px] text-subtle">
+              Library
+            </div>
           )}
-        </div>
+          {LISTS.map((l) => (
+            <LibraryItem
+              key={l.tab}
+              collapsed={collapsed}
+              label={l.label}
+              icon={l.icon}
+              count={counts[l.tab]}
+              badge={l.badge}
+              selected={page === 'main' && tab === l.tab}
+              onClick={() => showList(l.tab)}
+            />
+          ))}
+        </nav>
+      </SidebarContent>
 
-        {/* Scrolls on a short window; the title-bar row above stays put (and unclipped). */}
-        <div className={cn('flex min-h-0 w-full flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', collapsed ? 'items-center gap-3' : 'items-end gap-4')}>
-          {/* Pearkit Button lg: Send is primary with the glow, Receive secondary. Open: side by side with
-              their labels, each at least as wide as its label so neither is ever cut off (SIDEBAR_WIDTH.min
-              leaves room for both). Folded: only the arrows, one above the other. */}
-          <div className={cn('flex w-full gap-2', collapsed ? 'flex-col items-center' : 'flex-row')}>
-            <button
-              type="button"
-              onClick={openSend}
-              title="Send"
-              aria-label={collapsed ? 'Send' : undefined}
-              className={cn(
-                PK_BUTTON,
-                'bg-primary text-primary-foreground shadow-[0_6px_16px_-4px_rgb(var(--pd-accent)/0.28)] hover:bg-primary/90 active:bg-primary/80',
-                collapsed ? 'w-9' : 'min-w-max flex-1 whitespace-nowrap px-3'
-              )}
-            >
-              <Icon name="arrow-up" size={16} color="currentColor" />
-              {!collapsed && 'Send'}
-            </button>
-            <button
-              type="button"
-              onClick={() => openModal({ type: 'receive' })}
-              title="Receive"
-              aria-label={collapsed ? 'Receive' : undefined}
-              className={cn(
-                PK_BUTTON,
-                'border border-fg/[0.08] bg-fg/[0.06] text-fg hover:bg-fg/10 active:bg-fg/[0.14]',
-                collapsed ? 'w-9' : 'min-w-max flex-1 whitespace-nowrap px-3'
-              )}
-            >
-              <Icon name="arrow-down" size={16} color="currentColor" />
-              {!collapsed && 'Receive'}
-            </button>
-          </div>
-
-          <nav aria-label="Library" className={cn('flex w-full flex-col gap-0.5', collapsed && 'items-center')}>
-            {collapsed ? (
-              <div className="my-2.5 h-px w-6 bg-fg/10" aria-hidden />
-            ) : (
-              <div role="heading" aria-level={2} className="w-full truncate px-2.5 pb-1.5 pt-3.5 text-[11px] font-semibold uppercase leading-4 tracking-[0.84px] text-subtle">
-                Library
-              </div>
-            )}
-            {LISTS.map((l) => (
-              <LibraryItem
-                key={l.tab}
-                collapsed={collapsed}
-                label={l.label}
-                icon={l.icon}
-                count={counts[l.tab]}
-                badge={l.badge}
-                selected={page === 'main' && tab === l.tab}
-                onClick={() => showList(l.tab)}
-              />
-            ))}
-          </nav>
-        </div>
-      </div>
-
-      <div className="flex w-full flex-col gap-3">
+      <SidebarFooter className="gap-3">
         <NetworkPanel collapsed={collapsed} />
         <SideButton
           collapsed={collapsed}
@@ -395,7 +257,7 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
             {!collapsed && <span className="text-[11px] font-semibold leading-5 text-fg">Settings</span>}
           </span>
         </SideButton>
-      </div>
-    </aside>
+      </SidebarFooter>
+    </PearkitSidebar>
   )
 }

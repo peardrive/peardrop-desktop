@@ -561,6 +561,9 @@ export function toPearkitTheme(theme: Theme): PearkitTheme {
     colors: {
       background: c.canvas,
       pane: c.panel,
+      // The sidebar's gradient: panel at the top, fading to the window background.
+      sidebar: c.panel,
+      'sidebar-to': c.canvas,
       inset: c.field,
       foreground: c.fg,
       muted: c.muted,
