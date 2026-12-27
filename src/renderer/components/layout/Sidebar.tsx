@@ -24,12 +24,12 @@ import { useTabCounts } from '../../hooks/useDrives'
 import { cn } from '../../lib/cn'
 import { useSettingsStore } from '../../stores/settings-store'
 import { useUiStore, type ListTab } from '../../stores/ui-store'
-import { VIcon, type VIconName } from '../ui/VIcon'
+import { Icon, type IconName } from 'pearkit'
 import { NetworkPanel } from './NetworkPanel'
 import { MacWindowControls, useWindowFrame } from './WindowControls'
 
 /** Pearkit Sidebar › Library: label, icon and how the count is shown (a quiet number, or a tinted pill). */
-const LISTS: Array<{ tab: ListTab; label: string; icon: VIconName; badge?: 'warning' }> = [
+const LISTS: Array<{ tab: ListTab; label: string; icon: IconName; badge?: 'warning' }> = [
   { tab: 'all', label: 'All Shares', icon: 'grid-1' },
   { tab: 'shares', label: 'Sharing now', icon: 'export', badge: 'warning' },
   { tab: 'received', label: 'Received', icon: 'import' },
@@ -51,7 +51,7 @@ function LibraryItem({
 }: {
   collapsed: boolean
   label: string
-  icon: VIconName
+  icon: IconName
   count: number
   badge?: 'warning'
   selected: boolean
@@ -72,7 +72,7 @@ function LibraryItem({
         selected ? 'bg-[var(--pd-tab-active)]' : 'hover:bg-fg/5 active:bg-fg/[0.08]'
       )}
     >
-      <VIcon name={icon} size={16} className={selected ? 'text-primary' : 'text-muted'} />
+      <Icon name={icon} size={16} tone={selected ? 'primary' : 'muted'} />
       {!collapsed && (
         <>
           <span className={cn('min-w-0 flex-1 truncate text-left text-[14px] leading-5 text-fg', selected ? 'font-semibold' : 'font-medium')}>
@@ -314,7 +314,7 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               className="no-drag flex h-6 w-6 items-center justify-center rounded-[6px] text-muted transition-colors hover:bg-fg/[0.06] hover:text-fg active:bg-fg/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
             >
-              <VIcon name="sidebar-left" size={14} style={collapsed ? { transform: 'scaleX(-1)' } : undefined} />
+              <Icon name="sidebar-left" size={14} color="currentColor" style={collapsed ? { transform: [{ scaleX: -1 }] } : undefined} />
             </button>
           ) : (
             !collapsed && <span className="h-6" aria-hidden />
@@ -338,7 +338,7 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
                 collapsed ? 'w-9' : 'min-w-max flex-1 whitespace-nowrap px-3'
               )}
             >
-              <VIcon name="arrow-up" size={16} />
+              <Icon name="arrow-up" size={16} color="currentColor" />
               {!collapsed && 'Send'}
             </button>
             <button
@@ -352,7 +352,7 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
                 collapsed ? 'w-9' : 'min-w-max flex-1 whitespace-nowrap px-3'
               )}
             >
-              <VIcon name="arrow-down" size={16} />
+              <Icon name="arrow-down" size={16} color="currentColor" />
               {!collapsed && 'Receive'}
             </button>
           </div>
@@ -391,7 +391,7 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
           className={cn('h-10 py-2', page === 'settings' ? 'text-primary' : 'text-fg hover:text-primary', !collapsed && 'px-0')}
         >
           <span className="flex items-center gap-2">
-            <VIcon name="setting-2" size={20.832} />
+            <Icon name="setting-2-bold" size={20} color="currentColor" />
             {!collapsed && <span className="text-[11px] font-semibold leading-5 text-fg">Settings</span>}
           </span>
         </SideButton>

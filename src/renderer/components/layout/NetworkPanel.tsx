@@ -36,6 +36,7 @@ import { networkLevel, type NetworkLevel } from '../../lib/network-level'
 import { useDrivesStore } from '../../stores/drives-store'
 import { useNetworkStore } from '../../stores/network-store'
 import { useSettingsStore } from '../../stores/settings-store'
+import { Icon } from 'pearkit'
 import { VIcon } from '../ui/VIcon'
 
 const TONE_TEXT = { online: 'text-online', warning: 'text-warning', danger: 'text-danger', muted: 'text-subtle' } as const
@@ -59,10 +60,17 @@ function StatusDot({ level }: { level: NetworkLevel }) {
 
 const peersText = (n: number) => `${n} ${n === 1 ? 'peer' : 'peers'}`
 
-/** Wi-Fi in the state's colour; crossed out when not reachable. */
+/**
+ * Wi-Fi in the state's colour; Pearkit's wifi-slash when not reachable. The plain Wi-Fi is the
+ * app's own (Pearkit has none); it goes when this card becomes Pearkit's NetworkStatusCard.
+ */
 function WifiIcon({ level }: { level: NetworkLevel }) {
-  return (
-    <VIcon name={level.label === 'Not reachable' ? 'wifi-slash' : 'wifi'} size={16} className={cn('shrink-0', TONE_TEXT[level.tone])} />
+  return level.label === 'Not reachable' ? (
+    <span className={cn('shrink-0', TONE_TEXT[level.tone])}>
+      <Icon name="wifi-slash" size={16} color="currentColor" />
+    </span>
+  ) : (
+    <VIcon name="wifi" size={16} className={cn('shrink-0', TONE_TEXT[level.tone])} />
   )
 }
 
@@ -118,7 +126,7 @@ function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus 
               onClick={() => setShowAddress(false)}
               className="mt-0.5 flex items-center gap-1 self-end rounded font-semibold text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
             >
-              <VIcon name="eye-off-solid" size={12} />
+              <Icon name="eye-off-solid" size={12} color="currentColor" />
               Hide
             </button>
           </dd>
@@ -129,7 +137,7 @@ function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus 
               onClick={() => setShowAddress(true)}
               className="flex w-full items-center justify-center gap-1.5 rounded-[6px] bg-fg/5 px-2 py-1.5 font-semibold text-muted transition-colors hover:bg-fg/[0.08] hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
             >
-              <VIcon name="eye-solid" size={12} />
+              <Icon name="eye-solid" size={12} color="currentColor" />
               {servers.length === 1 ? 'Show address' : 'Show addresses'}
             </button>
           </dd>
@@ -258,9 +266,10 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
             <span className={cn('truncate text-[10px] font-semibold leading-[18px]', TONE_TEXT[level.tone])}>{level.label}</span>
           </span>
           {/* Says the card opens: up while the details are hidden (they unfold above), down once they show. */}
-          <VIcon
+          <Icon
             name="chevron-down"
             size={14}
+            color="currentColor"
             className={cn('ml-auto text-muted transition-transform duration-200 ease-out motion-reduce:transition-none', !expanded && 'rotate-180')}
           />
         </div>
@@ -298,7 +307,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
             />
           )}
           <span className="relative flex items-center gap-1.5">
-            <VIcon name={(job ? job.kind === 'resume' : paused) ? 'play' : 'pause'} size={13} />
+            <Icon name={(job ? job.kind === 'resume' : paused) ? 'play' : 'pause'} size={13} color="currentColor" />
             <span className="tabular">{label}</span>
           </span>
         </button>

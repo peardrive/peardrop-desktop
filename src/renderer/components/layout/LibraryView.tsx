@@ -65,7 +65,7 @@ export function LibraryView() {
       case 'shares':
         return (
           <EmptyState
-            icon={{ vicon: 'export' }}
+            icon={{ pearkit: 'export' }}
             title="Nothing is being shared right now"
             body={'Shares you turn on show up here\nwhile they are live'}
           />
