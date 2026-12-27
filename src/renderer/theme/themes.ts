@@ -571,6 +571,8 @@ export function toPearkitTheme(theme: Theme): PearkitTheme {
       primary: c.accent,
       'primary-text': c['accent-strong'],
       'primary-foreground': c['on-accent'],
+      // The selected sidebar row: the app's translucent tint, flattened onto the panel (Pearkit wants a solid colour).
+      selected: over(theme.effects['tab-active'], c.panel),
       success: c.success,
       warning: c.warning,
       danger: c.danger,

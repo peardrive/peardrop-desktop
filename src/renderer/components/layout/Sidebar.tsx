@@ -3,7 +3,7 @@
  *
  *   [▣ toggle]
  *   [↑ Send] [↓ Receive]                     (Pearkit buttons; folded: arrows only, stacked)
- *   Library: All Shares · Sharing now · Received · Favorites   (Pearkit SidebarItem rows, each with a count)
+ *   Library: All Shares · Sharing now · Received · Favorites   (Pearkit SidebarSection + SidebarItems)
  *   …
  *   [network status card]                        (NetworkPanel)
  *   [⚙ Settings]
@@ -27,6 +27,8 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
+  SidebarItem,
+  SidebarSection,
   SidebarSpacer,
   SidebarToggle,
   Tooltip,
@@ -41,68 +43,13 @@ import { useUiStore, type ListTab } from '../../stores/ui-store'
 import { NetworkPanel } from './NetworkPanel'
 import { MacWindowControls, useWindowFrame } from './WindowControls'
 
-/** Pearkit Sidebar › Library: label, icon and how the count is shown (a quiet number, or a tinted pill). */
+/** Library rows: label, icon and how the count is shown (a quiet number, or a tinted pill while there is one). */
 const LISTS: Array<{ tab: ListTab; label: string; icon: IconName; badge?: 'warning' }> = [
   { tab: 'all', label: 'All Shares', icon: 'grid-1' },
   { tab: 'shares', label: 'Sharing now', icon: 'export', badge: 'warning' },
   { tab: 'received', label: 'Received', icon: 'import' },
   { tab: 'favorites', label: 'Favorites', icon: 'star-solid' }
 ]
-
-/**
- * Pearkit SidebarItem: icon, label and a trailing count. Open: a full-width row. Folded: a 34px
- * icon square, its name and count in the tooltip, and a dot in place of a tinted pill.
- */
-function LibraryItem({
-  collapsed,
-  label,
-  icon,
-  count,
-  badge,
-  selected,
-  onClick
-}: {
-  collapsed: boolean
-  label: string
-  icon: IconName
-  count: number
-  badge?: 'warning'
-  selected: boolean
-  onClick: () => void
-}) {
-  const pill = badge && count > 0
-  const countText = count > 99 ? '99+' : String(count)
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={collapsed ? `${label} · ${count}` : undefined}
-      aria-label={collapsed ? label : undefined}
-      aria-current={selected ? 'page' : undefined}
-      className={cn(
-        'relative flex items-center rounded-[6px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
-        collapsed ? 'h-[34px] w-[34px] justify-center' : 'w-full gap-2.5 px-2.5 py-[7px]',
-        selected ? 'bg-[var(--pd-tab-active)]' : 'hover:bg-fg/5 active:bg-fg/[0.08]'
-      )}
-    >
-      <Icon name={icon} size={16} tone={selected ? 'primary' : 'muted'} />
-      {!collapsed && (
-        <>
-          <span className={cn('min-w-0 flex-1 truncate text-left text-[14px] leading-5 text-fg', selected ? 'font-semibold' : 'font-medium')}>
-            {label}
-          </span>
-          {/* The pill reaches 7px past the row's edge so its number lines up with the plain counts. */}
-          {pill ? (
-            <span className="tabular -mr-[7px] rounded-full bg-warning/[0.14] px-[7px] py-px text-[12px] font-semibold leading-4 text-warning">{countText}</span>
-          ) : (
-            <span className="tabular text-[13px] font-medium leading-5 text-muted">{countText}</span>
-          )}
-        </>
-      )}
-      {collapsed && pill && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-warning" aria-hidden />}
-    </button>
-  )
-}
 
 export interface SidebarProps {
   collapsed: boolean
@@ -220,27 +167,22 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
           </Labelled>
         </View>
 
-        <nav aria-label="Library" className={cn('flex w-full flex-col gap-0.5', collapsed && 'items-center')}>
-          {collapsed ? (
-            <div className="my-2.5 h-px w-6 bg-fg/10" aria-hidden />
-          ) : (
-            <div role="heading" aria-level={2} className="w-full truncate px-2.5 pb-1.5 pt-3.5 text-[11px] font-semibold uppercase leading-4 tracking-[0.84px] text-subtle">
-              Library
-            </div>
-          )}
-          {LISTS.map((l) => (
-            <LibraryItem
-              key={l.tab}
-              collapsed={collapsed}
-              label={l.label}
-              icon={l.icon}
-              count={counts[l.tab]}
-              badge={l.badge}
-              selected={page === 'main' && tab === l.tab}
-              onClick={() => showList(l.tab)}
-            />
-          ))}
-        </nav>
+        <SidebarSection title="Library">
+          {LISTS.map((l) => {
+            const count = counts[l.tab]
+            return (
+              <SidebarItem
+                key={l.tab}
+                label={l.label}
+                icon={l.icon}
+                count={count}
+                badge={l.badge && count > 0 ? { value: count, tone: l.badge } : undefined}
+                selected={page === 'main' && tab === l.tab}
+                onPress={() => showList(l.tab)}
+              />
+            )
+          })}
+        </SidebarSection>
       </SidebarContent>
 
       <SidebarFooter className="gap-3">
