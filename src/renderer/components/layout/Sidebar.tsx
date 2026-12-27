@@ -6,7 +6,7 @@
  *   Library: All Shares · Sharing now · Received · Favorites   (Pearkit SidebarSection + SidebarItems)
  *   …
  *   [network status card]                        (NetworkPanel)
- *   [⚙ Settings]
+ *   [⚙ Settings]                             (Pearkit SidebarItem)
  *
  * Built from Pearkit's Sidebar, SidebarHeader, SidebarToggle, SidebarContent,
  * SidebarFooter and Button. The user folds it with the toggle (remembered in
@@ -22,7 +22,6 @@ import { useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import {
   Button,
-  Icon,
   Sidebar as PearkitSidebar,
   SidebarContent,
   SidebarFooter,
@@ -55,39 +54,6 @@ export interface SidebarProps {
   collapsed: boolean
   /** False when the window is too narrow to unfold it. */
   canToggle: boolean
-}
-
-function SideButton({
-  collapsed,
-  label,
-  onClick,
-  className,
-  children,
-  active
-}: {
-  collapsed: boolean
-  label: string
-  onClick: () => void
-  className?: string
-  children: ReactNode
-  active?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={collapsed ? label : undefined}
-      aria-label={collapsed ? label : undefined}
-      aria-current={active ? 'page' : undefined}
-      className={cn(
-        'flex w-full items-center rounded-md py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
-        collapsed ? 'justify-center' : 'px-2',
-        className
-      )}
-    >
-      {children}
-    </button>
-  )
 }
 
 /** Room the list keeps beside an open sidebar while it is dragged wider. */
@@ -187,18 +153,12 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
 
       <SidebarFooter className="gap-3">
         <NetworkPanel collapsed={collapsed} />
-        <SideButton
-          collapsed={collapsed}
+        <SidebarItem
+          icon="setting-2-bold"
           label="Settings"
-          active={page === 'settings'}
-          onClick={() => setPage(page === 'settings' ? 'main' : 'settings')}
-          className={cn('h-10 py-2', page === 'settings' ? 'text-primary' : 'text-fg hover:text-primary', !collapsed && 'px-0')}
-        >
-          <span className="flex items-center gap-2">
-            <Icon name="setting-2-bold" size={20} color="currentColor" />
-            {!collapsed && <span className="text-[11px] font-semibold leading-5 text-fg">Settings</span>}
-          </span>
-        </SideButton>
+          selected={page === 'settings'}
+          onPress={() => setPage(page === 'settings' ? 'main' : 'settings')}
+        />
       </SidebarFooter>
     </PearkitSidebar>
   )
