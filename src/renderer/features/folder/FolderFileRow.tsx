@@ -16,7 +16,7 @@ export function FolderFileRow({ file, missing }: { file: DriveFile; missing: boo
   const { src, onError, ref } = useThumbnail(missing ? null : file.path, file.name, 'row')
   const open = () => !missing && void openLocalFile(file.path)
   return (
-    <div ref={ref} onClick={open} className={cn('flex min-w-0 items-center gap-3 rounded-xl px-2 py-2 transition-colors', !missing && 'hover:bg-fg/[0.05]')}>
+    <div ref={ref} onClick={open} className={cn('flex min-w-0 items-center gap-3 rounded-lg px-2 py-2 transition-colors', !missing && 'hover:bg-fg/[0.05]')}>
       <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px]">
         {src ? <img src={src} alt="" loading="lazy" decoding="async" onError={onError} className="h-full w-full object-cover" /> : <FileTypeIcon name={file.name} className="h-8 w-8" />}
       </div>

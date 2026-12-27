@@ -25,7 +25,7 @@ export function DeleteCountdown({ pending, onUndo, stacked = false }: { pending:
   return (
     <div
       className={cn(
-        'absolute inset-0 z-10 flex items-center rounded-card bg-panel/70 px-4 backdrop-blur-[2px]',
+        'absolute inset-0 z-10 flex items-center rounded-control bg-panel/70 px-4 backdrop-blur-[2px]',
         stacked ? 'flex-col justify-center gap-2' : 'justify-end gap-3'
       )}
       onClick={(e) => e.stopPropagation()}
@@ -68,7 +68,7 @@ export function DeleteCountdown({ pending, onUndo, stacked = false }: { pending:
 
 export function CancellingOverlay() {
   return (
-    <div className="absolute inset-0 z-10 flex items-center justify-center rounded-card bg-panel/70 backdrop-blur-[2px]">
+    <div className="absolute inset-0 z-10 flex items-center justify-center rounded-control bg-panel/70 backdrop-blur-[2px]">
       <span className="inline-flex items-center gap-2 rounded-full bg-raised px-4 py-1.5 text-sm font-bold">
         <Spinner className="h-4 w-4 text-warning" /> Cancelling…
       </span>

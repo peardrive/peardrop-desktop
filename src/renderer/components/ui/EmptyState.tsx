@@ -22,7 +22,7 @@ export interface EmptyStateProps {
   className?: string
 }
 
-const TONES = { accent: 'text-accent', warning: 'text-warning', danger: 'text-danger', muted: 'text-fg/75' }
+const TONES = { accent: 'text-primary', warning: 'text-warning', danger: 'text-danger', muted: 'text-fg/75' }
 
 export function EmptyState({ icon, tone = 'muted', title, body, action, className }: EmptyStateProps) {
   return (

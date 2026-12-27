@@ -20,7 +20,7 @@ export function ShareJobRow({ job }: { job: ShareJob }) {
   const pct = jobPercent(job)
   const done = job.state === 'done'
   return (
-    <div className="relative flex items-center gap-3 rounded-xl bg-fg/[0.05] px-4 py-2.5">
+    <div className="relative flex items-center gap-3 rounded-lg bg-fg/[0.05] px-4 py-2.5">
       <div className="min-w-0 flex-1">
         <div className="truncate text-[12px] font-bold">{job.name}</div>
         {done ? <div className="text-[11px] font-semibold text-success">Ready to share</div> : <ProgressBar value={pct / 100} className="mt-1.5" />}
@@ -30,7 +30,7 @@ export function ShareJobRow({ job }: { job: ShareJob }) {
           <div className="relative" onMouseEnter={() => setShowQr(true)} onMouseLeave={() => setShowQr(false)}>
             <IconButton icon="qr" label="Show QR code" tone="accent" size="sm" />
             {showQr && qr && (
-              <img src={qr} alt="QR code" className="absolute bottom-10 right-0 z-10 h-28 w-28 rounded-xl bg-white p-1.5 shadow-menu" />
+              <img src={qr} alt="QR code" className="absolute bottom-10 right-0 z-10 h-28 w-28 rounded-lg bg-white p-1.5 shadow-menu" />
             )}
           </div>
           <Button size="xs" variant="primary" onClick={() => void copy(job.shareLink)}>

@@ -1,18 +1,31 @@
 /**
  * Tailwind configuration.
  *
- * Every colour is a CSS variable defined per theme in
- * src/renderer/theme/themes.ts (applied as `data-theme` on <html>), so
- * components only ever say `bg-panel` / `text-muted` and never know which
- * theme is active. Channels are stored as "r g b" so opacity modifiers like
- * `bg-accent/15` keep working.
+ * Built on Pearkit's preset (and NativeWind's, which Pearkit needs). Every colour
+ * is a CSS variable set per theme by src/renderer/theme/themes.ts, so components
+ * only ever say `bg-panel` / `text-muted` and never know which theme is active.
+ * Channels are stored as "r g b" so opacity modifiers like `bg-primary/15` keep
+ * working.
+ *
+ * Pearkit's names come first: muted, subtle, primary, success, warning, danger,
+ * info and accent are Pearkit tokens (`--pk-*`), which each app theme fills in.
+ * The colours below are the app's own, with no Pearkit counterpart (`--pd-*`).
+ * The radius scale (sm, md, lg, xl, card…) and the shadow scale are Pearkit's
+ * and NativeWind's too.
  */
 /** @param {string} name */
 const token = (name) => `rgb(var(--pd-${name}) / <alpha-value>)`
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./src/renderer/index.html', './src/renderer/**/*.{ts,tsx}'],
+  content: [
+    './src/renderer/index.html',
+    './src/renderer/**/*.{ts,tsx}',
+    // Pearkit's components carry their own classes.
+    './node_modules/pearkit/src/**/*.{ts,tsx}',
+    './node_modules/pearkit/lib/**/*.js'
+  ],
+  presets: [require('nativewind/preset'), require('pearkit/tailwind-preset')],
   darkMode: ['class', '[data-theme-mode="dark"]'],
   theme: {
     extend: {
@@ -24,17 +37,6 @@ module.exports = {
         field: token('field'),
         line: token('line'),
         fg: token('fg'),
-        muted: token('muted'),
-        subtle: token('subtle'),
-        accent: {
-          DEFAULT: token('accent'),
-          strong: token('accent-strong'),
-          on: token('on-accent')
-        },
-        success: token('success'),
-        warning: token('warning'),
-        danger: token('danger'),
-        info: token('info'),
         folder: token('folder'),
         star: token('star'),
         online: token('online'),
@@ -45,7 +47,6 @@ module.exports = {
         sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Tahoma', 'sans-serif']
       },
       borderRadius: {
-        card: '10px',
         modal: '16px'
       },
       boxShadow: {

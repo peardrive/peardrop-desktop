@@ -67,12 +67,12 @@ function LibraryItem({
       aria-label={collapsed ? label : undefined}
       aria-current={selected ? 'page' : undefined}
       className={cn(
-        'relative flex items-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
+        'relative flex items-center rounded-[6px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
         collapsed ? 'h-[34px] w-[34px] justify-center' : 'w-full gap-2.5 px-2.5 py-[7px]',
         selected ? 'bg-[var(--pd-tab-active)]' : 'hover:bg-fg/5 active:bg-fg/[0.08]'
       )}
     >
-      <VIcon name={icon} size={16} className={selected ? 'text-accent' : 'text-muted'} />
+      <VIcon name={icon} size={16} className={selected ? 'text-primary' : 'text-muted'} />
       {!collapsed && (
         <>
           <span className={cn('min-w-0 flex-1 truncate text-left text-[14px] leading-5 text-fg', selected ? 'font-semibold' : 'font-medium')}>
@@ -120,7 +120,7 @@ function SideButton({
       aria-label={collapsed ? label : undefined}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex w-full items-center rounded-lg py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
+        'flex w-full items-center rounded-md py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
         collapsed ? 'justify-center' : 'px-2',
         className
       )}
@@ -132,7 +132,7 @@ function SideButton({
 
 /** Pearkit Button, size lg: 36px tall, 10px corners, 14px semibold, 16px icon. */
 const PK_BUTTON =
-  'flex h-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[10px] text-[14px] font-semibold leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60'
+  'flex h-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[10px] text-[14px] font-semibold leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60'
 
 /** Room the list keeps beside an open sidebar while it is dragged wider. */
 const MIN_MAIN_WIDTH = 440
@@ -312,7 +312,7 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
               onClick={() => setCollapsed(!collapsed)}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="no-drag flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-fg/[0.06] hover:text-fg active:bg-fg/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+              className="no-drag flex h-6 w-6 items-center justify-center rounded-[6px] text-muted transition-colors hover:bg-fg/[0.06] hover:text-fg active:bg-fg/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
             >
               <VIcon name="sidebar-left" size={14} style={collapsed ? { transform: 'scaleX(-1)' } : undefined} />
             </button>
@@ -334,7 +334,7 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
               aria-label={collapsed ? 'Send' : undefined}
               className={cn(
                 PK_BUTTON,
-                'bg-accent text-accent-on shadow-[0_6px_16px_-4px_rgb(var(--pd-accent)/0.28)] hover:bg-accent/90 active:bg-accent/80',
+                'bg-primary text-primary-foreground shadow-[0_6px_16px_-4px_rgb(var(--pd-accent)/0.28)] hover:bg-primary/90 active:bg-primary/80',
                 collapsed ? 'w-9' : 'min-w-max flex-1 whitespace-nowrap px-3'
               )}
             >
@@ -388,7 +388,7 @@ export function Sidebar({ collapsed, canToggle }: SidebarProps) {
           label="Settings"
           active={page === 'settings'}
           onClick={() => setPage(page === 'settings' ? 'main' : 'settings')}
-          className={cn('h-10 py-2', page === 'settings' ? 'text-accent' : 'text-fg hover:text-accent', !collapsed && 'px-0')}
+          className={cn('h-10 py-2', page === 'settings' ? 'text-primary' : 'text-fg hover:text-primary', !collapsed && 'px-0')}
         >
           <span className="flex items-center gap-2">
             <VIcon name="setting-2" size={20.832} />

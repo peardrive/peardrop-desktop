@@ -15,6 +15,7 @@
  * THEME_IDS (and LIGHT_THEME_IDS if it is light) in @shared/preferences. No
  * component changes are needed.
  */
+import { createTheme, darkTheme, lightTheme, themeToCssVariables, type Theme as PearkitTheme } from 'pearkit'
 import { LIGHT_THEME_IDS, THEME_IDS, type ThemeId } from '@shared/preferences'
 
 export interface ThemeColors {
@@ -547,9 +548,49 @@ export function themeToCssVars(theme: Theme): Record<string, string> {
   return vars
 }
 
-/** Write a theme onto <html> (CSS vars + data attributes + color-scheme). */
+/**
+ * The same theme for Pearkit: its light or dark theme with every colour that has an app
+ * counterpart replaced, so Pearkit components and the app's `text-muted` / `bg-primary`
+ * (Pearkit tokens) show this theme's colours. The rest stay Pearkit's.
+ */
+export function toPearkitTheme(theme: Theme): PearkitTheme {
+  const c = theme.colors
+  return createTheme(theme.scheme === 'light' ? lightTheme : darkTheme, {
+    name: `peardrop-${theme.id}`,
+    scheme: theme.scheme,
+    colors: {
+      background: c.canvas,
+      pane: c.panel,
+      inset: c.field,
+      foreground: c.fg,
+      muted: c.muted,
+      subtle: c.subtle,
+      primary: c.accent,
+      'primary-text': c['accent-strong'],
+      'primary-foreground': c['on-accent'],
+      success: c.success,
+      warning: c.warning,
+      danger: c.danger,
+      info: c.info,
+      accent: c.folder,
+      favorite: c.star
+    }
+  })
+}
+
+export const PEARKIT_THEMES = Object.fromEntries(THEME_IDS.map((id) => [id, toPearkitTheme(THEMES[id])])) as Record<
+  ThemeId,
+  PearkitTheme
+>
+
+/**
+ * Write a theme onto <html> (CSS vars + data attributes + color-scheme). The Pearkit
+ * variables go there too, so the app's own modals (portalled outside Pearkit's
+ * ThemeProvider) read them as well.
+ */
 export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement): void {
   for (const [k, v] of Object.entries(themeToCssVars(theme))) root.style.setProperty(k, v)
+  for (const [k, v] of Object.entries(themeToCssVariables(PEARKIT_THEMES[theme.id]))) root.style.setProperty(k, v)
   root.dataset.theme = theme.id
   root.dataset.themeMode = theme.scheme
   root.style.colorScheme = theme.scheme

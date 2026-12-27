@@ -15,8 +15,8 @@ export function DownloadNotice() {
   const hide = useToastStore((s) => s.hideDownloadNotice)
   if (!notice) return null
   return (
-    <div key={notice.id} className="glass fixed bottom-6 right-6 z-[1100] flex w-[300px] items-center gap-3 rounded-xl p-3.5 shadow-menu animate-slide-up" role="status">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success/15 text-success">
+    <div key={notice.id} className="glass fixed bottom-6 right-6 z-[1100] flex w-[300px] items-center gap-3 rounded-lg p-3.5 shadow-menu animate-slide-up" role="status">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-success/15 text-success">
         <Icon name="arrow-down" className="h-5 w-5" />
       </span>
       <div className="min-w-0 flex-1">

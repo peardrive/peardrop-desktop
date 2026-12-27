@@ -57,7 +57,7 @@ export function ShareProgressPanel({ onClose }: { onClose: () => void }) {
         </div>
       )}
 
-      <div className="mt-5 flex w-full items-stretch justify-center divide-x-2 divide-fg/10 rounded-xl bg-fg/[0.05] py-3">
+      <div className="mt-5 flex w-full items-stretch justify-center divide-x-2 divide-fg/10 rounded-lg bg-fg/[0.05] py-3">
         {stats.map(([label, value]) => (
           <div key={label} className="flex-1 px-4 text-center">
             <div className="text-[11px] font-bold uppercase tracking-wider text-subtle">{label}</div>

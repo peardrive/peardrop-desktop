@@ -82,7 +82,7 @@ const DriveTile = memo(function DriveTile({ drive, fileCount, highlighted }: { d
         if (!busy && !drive.isPlaceholder) menu.openAt({ x: e.clientX, y: e.clientY })
       }}
       className={cn(
-        'group relative flex min-w-0 cursor-default flex-col gap-2 rounded-card p-2 transition-colors',
+        'group relative flex min-w-0 cursor-default flex-col gap-2 rounded-control p-2 transition-colors',
         !busy && 'hover:bg-fg/[0.04]',
         highlighted && 'animate-highlight'
       )}

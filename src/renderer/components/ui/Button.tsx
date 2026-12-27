@@ -37,16 +37,16 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  * reads as very gently raised rather than flat.
  */
 export const FILLED_SURFACE =
-  'bg-accent bg-gradient-to-b from-white/[0.16] to-black/[0.06] shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_-1px_0_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.28)]'
+  'bg-primary bg-gradient-to-b from-white/[0.16] to-black/[0.06] shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_-1px_0_rgb(0_0_0/0.16),0_1px_2px_rgb(0_0_0/0.28)]'
 /** The outlined green surface (sidebar Receive, outline buttons): the same lift on a faint green tint. */
 export const OUTLINED_SURFACE =
-  'bg-gradient-to-b from-accent/[0.13] to-accent/[0.03] shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_1px_2px_rgb(0_0_0/0.22)]'
+  'bg-gradient-to-b from-primary/[0.13] to-primary/[0.03] shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_1px_2px_rgb(0_0_0/0.22)]'
 
 const VARIANTS: Record<ButtonVariant, string> = {
   // Figma sidebar buttons: solid pear-green "Send", outlined "Receive" (8px radius, 1px line).
-  primary: cn(FILLED_SURFACE, 'text-accent-on border border-transparent hover:brightness-110 active:brightness-95'),
-  soft: cn(OUTLINED_SURFACE, 'text-accent-strong border border-accent/70 hover:from-accent/[0.22] hover:to-accent/[0.08] hover:border-accent'),
-  outline: cn(OUTLINED_SURFACE, 'text-accent-strong border border-accent/70 hover:from-accent/[0.2] hover:to-accent/[0.07]'),
+  primary: cn(FILLED_SURFACE, 'text-primary-foreground border border-transparent hover:brightness-110 active:brightness-95'),
+  soft: cn(OUTLINED_SURFACE, 'text-primary-text border border-primary/70 hover:from-primary/[0.22] hover:to-primary/[0.08] hover:border-primary'),
+  outline: cn(OUTLINED_SURFACE, 'text-primary-text border border-primary/70 hover:from-primary/[0.2] hover:to-primary/[0.07]'),
   secondary: 'bg-fg/5 text-fg/85 border border-fg/10 hover:text-fg hover:bg-fg/10',
   danger: 'bg-danger text-white border border-transparent hover:brightness-110',
   'danger-outline': 'bg-transparent text-danger border border-danger/70 hover:bg-danger/10',
@@ -71,8 +71,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-lg font-semibold transition-[background,border-color,color,filter,opacity] duration-150',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-panel',
+        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-md font-semibold transition-[background,border-color,color,filter,opacity] duration-150',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-panel',
         'disabled:pointer-events-none disabled:opacity-45',
         VARIANTS[variant],
         SIZES[size],

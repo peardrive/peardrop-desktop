@@ -71,7 +71,7 @@ Run all checks:
 npm run verify
 ```
 
-This runs the Pearkit copy check, the TypeScript typecheck for main and renderer, the Vitest suite
+This runs the TypeScript typecheck for main and renderer, the Vitest suite
 (including the local-DHT share/download/resume roundtrip), and a full `electron-vite build`.
 
 Push the branch:

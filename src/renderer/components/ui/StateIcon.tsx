@@ -8,7 +8,7 @@ import { cn } from '../../lib/cn'
 import { Icon, type IconName } from './Icon'
 
 const TONES = {
-  accent: 'text-accent-strong bg-accent/10',
+  accent: 'text-primary-text bg-primary/10',
   warning: 'text-warning bg-warning/10',
   danger: 'text-danger bg-danger/10',
   muted: 'text-muted bg-fg/[0.06]'

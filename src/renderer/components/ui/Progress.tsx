@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
 const TONE_FILL = {
-  accent: 'bg-gradient-to-r from-accent/80 to-accent',
+  accent: 'bg-gradient-to-r from-primary/80 to-primary',
   warning: 'bg-warning',
   danger: 'bg-danger'
 }
@@ -57,7 +57,7 @@ export function ProgressRing({ percent, size = 120, stroke = 9, children, classN
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - p / 100)}
-          className="text-accent transition-[stroke-dashoffset] duration-300 ease-out"
+          className="text-primary transition-[stroke-dashoffset] duration-300 ease-out"
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">{children}</div>

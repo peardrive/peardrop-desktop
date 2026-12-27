@@ -3,7 +3,8 @@
  *
  * Reads the theme preference from the settings store (a theme id or
  * 'system'), resolves 'system' against the OS appearance, and writes the
- * theme's tokens as CSS variables on <html>. Every component styles itself
+ * theme's tokens as CSS variables on <html>. Pearkit's ThemeProvider gets the
+ * same theme (mapped by `toPearkitTheme`), so Pearkit components match. Every component styles itself
  * with token-based Tailwind classes, so switching theme is one variable swap
  * with no re-render of the tree.
  *
@@ -11,10 +12,11 @@
  * read the resolved theme anywhere with `useTheme()`.
  */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ThemeProvider as PearkitThemeProvider } from 'pearkit'
 import { SYSTEM_THEMES, type ThemeId } from '@shared/preferences'
 import { useSettingsStore } from '../stores/settings-store'
 import { api } from '../services/client'
-import { applyTheme, THEMES, type Theme } from './themes'
+import { applyTheme, PEARKIT_THEMES, THEMES, type Theme } from './themes'
 
 const ThemeContext = createContext<Theme>(THEMES.void)
 const CACHE_KEY = 'peardrop.theme'
@@ -64,7 +66,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [theme])
 
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>
+  return (
+    <ThemeContext.Provider value={theme}>
+      {/* h-full: the app shell fills the window (html, body and #root are 100% tall). */}
+      <PearkitThemeProvider theme={PEARKIT_THEMES[theme.id]} className="h-full">
+        {children}
+      </PearkitThemeProvider>
+    </ThemeContext.Provider>
+  )
 }
 
 /** The resolved theme (never 'system'). */

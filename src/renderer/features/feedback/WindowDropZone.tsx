@@ -87,9 +87,9 @@ export function WindowDropZone() {
   if (!active) return null
   // Above the modal layer (z-900): with Send open the hint still reads "drop anywhere".
   return (
-    <div className="pointer-events-none fixed inset-3 z-[950] flex items-center justify-center rounded-[16px] border-[3px] border-dashed border-accent/70 bg-accent/10 animate-fade-in">
+    <div className="pointer-events-none fixed inset-3 z-[950] flex items-center justify-center rounded-[16px] border-[3px] border-dashed border-primary/70 bg-primary/10 animate-fade-in">
       <div className="glass flex items-center gap-3 rounded-full px-4 py-3 text-[14px] font-bold">
-        <Icon name="arrow-up" className="h-5 w-5 text-accent-strong" /> {sendOpen ? 'Drop to add' : 'Drop to share'}
+        <Icon name="arrow-up" className="h-5 w-5 text-primary-text" /> {sendOpen ? 'Drop to add' : 'Drop to share'}
       </div>
     </div>
   )

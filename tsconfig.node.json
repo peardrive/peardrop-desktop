@@ -9,6 +9,7 @@
   },
   "include": [
     "electron.vite.config.ts",
+    "pearkit-vite.d.ts",
     "vitest.config.ts",
     "src/main/**/*",
     "src/preload/**/*",

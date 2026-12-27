@@ -51,7 +51,7 @@ export function RenameModal({ driveId, onClose, isTop }: { driveId: string; onCl
       <div className="mt-2 flex min-h-[24px] items-center justify-between gap-3 px-1 text-[11px] text-muted">
         <span className="truncate">{original !== FOLDER_PLACEHOLDER && <>Original name: <span className="font-semibold text-fg/80">{original}</span></>}</span>
         {alias && (
-          <button type="button" className="shrink-0 font-bold text-accent-strong hover:underline" onClick={() => void commit('')}>
+          <button type="button" className="shrink-0 font-bold text-primary-text hover:underline" onClick={() => void commit('')}>
             Reset to original
           </button>
         )}

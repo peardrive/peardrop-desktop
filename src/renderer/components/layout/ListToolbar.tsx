@@ -31,7 +31,7 @@ const SORTS: Array<[SortField, string]> = [
 export const LIST_TITLES: Record<ListTab, string> = { all: 'Files', shares: 'Sharing now', received: 'Received', favorites: 'Favorites' }
 
 const chipButton =
-  'chip flex h-[34px] shrink-0 items-center gap-1.5 rounded-lg px-2 text-[12px] font-semibold leading-[18px] text-fg transition-colors hover:bg-fg/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60'
+  'chip flex h-[34px] shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-semibold leading-[18px] text-fg transition-colors hover:bg-fg/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60'
 
 function LayoutSwitch() {
   const view = useSettingsStore((s) => s.preferences.list.view)
@@ -46,14 +46,14 @@ function LayoutSwitch() {
         aria-label={label}
         title={label}
         onClick={() => void update({ list: { view: value } })}
-        className={cn('flex items-center rounded-md p-1 transition-colors', active ? 'bg-tabs text-fg' : 'text-fg/70 hover:text-fg')}
+        className={cn('flex items-center rounded-[6px] p-1 transition-colors', active ? 'bg-tabs text-fg' : 'text-fg/70 hover:text-fg')}
       >
         <VIcon name={icon} size={18} />
       </button>
     )
   }
   return (
-    <div role="radiogroup" aria-label="Layout" className="chip flex shrink-0 items-center gap-1 rounded-lg p-1">
+    <div role="radiogroup" aria-label="Layout" className="chip flex shrink-0 items-center gap-1 rounded-md p-1">
       {option('list', 'view-list', 'List')}
       {option('expanded', 'view-expanded', 'Expanded')}
       {option('grid', 'view-grid', 'Grid')}
@@ -116,7 +116,7 @@ export function ListToolbar({ compact }: { compact: boolean }) {
           onClick={filterMenu.toggleFromTrigger}
           aria-label="Filter"
           title="Filter by status"
-          className={cn(chipButton, filtered && 'border-accent/60 text-accent')}
+          className={cn(chipButton, filtered && 'border-primary/60 text-primary')}
         >
           <VIcon name="filter-square" size={18} />
           {!compact && <span>Filter</span>}

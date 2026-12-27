@@ -5,7 +5,7 @@
  *
  * The SVG files are applied as a CSS mask over `currentColor`, so each icon
  * keeps the exact shape from Figma but takes its colour from the text colour
- * like the rest of the UI (`text-accent`, `text-muted` …) and follows the
+ * like the rest of the UI (`text-primary`, `text-muted` …) and follows the
  * theme. `size` is the icon's design size in px.
  *
  * @example <VIcon name="directbox-send" size={20} className="text-fg" />

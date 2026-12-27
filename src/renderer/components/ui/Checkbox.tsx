@@ -20,8 +20,8 @@ export function Checkbox({ checked, onChange, label, hint, className }: Checkbox
       <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span
         className={cn(
-          'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent/60',
-          checked ? 'border-accent bg-accent text-accent-on' : 'border-line bg-field'
+          'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/60',
+          checked ? 'border-primary bg-primary text-primary-foreground' : 'border-line bg-field'
         )}
       >
         {checked && <Icon name="check" className="h-3 w-3" />}

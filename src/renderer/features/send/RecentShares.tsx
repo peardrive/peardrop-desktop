@@ -38,7 +38,7 @@ export function RecentShares() {
             const title = displayTitle(d, aliases)
             const { label, tone } = statusPresentation(d)
             return (
-              <div key={d.id} className="flex min-w-0 items-center gap-3 rounded-xl px-2 py-2">
+              <div key={d.id} className="flex min-w-0 items-center gap-3 rounded-lg px-2 py-2">
                 <DriveThumb drive={d} title={title} size={32} className="rounded-[10px]" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[12px] font-semibold">{title}</div>

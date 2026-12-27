@@ -84,7 +84,7 @@ function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus 
     ],
     [
       'Outbound',
-      <span key="out" className="text-accent">
+      <span key="out" className="text-primary">
         {speedText(stats.outbound)}
       </span>,
       'Upload speed, all shares'
@@ -107,7 +107,7 @@ function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus 
       {/* The DHT servers, hidden until asked for. Full width: a host:port wraps instead of being cut off. */}
       {servers.length > 0 &&
         (showAddress ? (
-          <dd className="flex flex-col gap-0.5 rounded-md bg-fg/5 px-2 py-1.5">
+          <dd className="flex flex-col gap-0.5 rounded-[6px] bg-fg/5 px-2 py-1.5">
             {servers.map((server) => (
               <span key={server} className="tabular font-semibold text-fg [overflow-wrap:anywhere]">
                 {server}
@@ -116,7 +116,7 @@ function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus 
             <button
               type="button"
               onClick={() => setShowAddress(false)}
-              className="mt-0.5 flex items-center gap-1 self-end rounded font-semibold text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+              className="mt-0.5 flex items-center gap-1 self-end rounded font-semibold text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
             >
               <VIcon name="eye-off-solid" size={12} />
               Hide
@@ -127,7 +127,7 @@ function Details({ stats, engine }: { stats: NetworkStats; engine: EngineStatus 
             <button
               type="button"
               onClick={() => setShowAddress(true)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-md bg-fg/5 px-2 py-1.5 font-semibold text-muted transition-colors hover:bg-fg/[0.08] hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+              className="flex w-full items-center justify-center gap-1.5 rounded-[6px] bg-fg/5 px-2 py-1.5 font-semibold text-muted transition-colors hover:bg-fg/[0.08] hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
             >
               <VIcon name="eye-solid" size={12} />
               {servers.length === 1 ? 'Show address' : 'Show addresses'}
@@ -147,7 +147,7 @@ function Popover({ anchorRef, onClose, children }: { anchorRef: RefObject<HTMLEl
   const left = r ? r.right + 8 : 72
   const bottom = r ? Math.max(8, window.innerHeight - r.bottom) : 8
   return createPortal(
-    <div ref={ref} role="dialog" aria-label="Network" className="no-drag glass fixed z-[1000] rounded-xl p-3 shadow-menu animate-pop-in" style={{ left, bottom, width }}>
+    <div ref={ref} role="dialog" aria-label="Network" className="no-drag glass fixed z-[1000] rounded-lg p-3 shadow-menu animate-pop-in" style={{ left, bottom, width }}>
       {children}
     </div>,
     document.body
@@ -217,7 +217,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
           title={tip}
           aria-label={`Network: ${tip}`}
           aria-expanded={popover}
-          className="flex h-[34px] w-[34px] items-center justify-center self-center rounded-lg border border-fg/[0.07] bg-fg/[0.04] transition-colors hover:bg-fg/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          className="flex h-[34px] w-[34px] items-center justify-center self-center rounded-md border border-fg/[0.07] bg-fg/[0.04] transition-colors hover:bg-fg/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         >
           <StatusDot level={level} />
         </button>
@@ -236,7 +236,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
 
   return (
     // The hover highlight covers the whole card, Pause button included.
-    <div className="chip flex w-full flex-col rounded-lg transition-colors hover:bg-fg/10">
+    <div className="chip flex w-full flex-col rounded-md transition-colors hover:bg-fg/10">
       {/* Outside the toggle button: the details hold their own button (show / hide the DHT address). */}
       <Collapse open={expanded}>
         <div className="px-2 pt-2">
@@ -250,7 +250,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
         onClick={toggle}
         title={expanded ? 'Hide network details' : 'Show network details'}
         aria-expanded={expanded}
-        className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+        className="flex w-full flex-col rounded-md px-2 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
       >
         <div className="flex w-full items-center">
           <span className="flex h-[30px] items-center gap-2 overflow-hidden py-1.5">
@@ -266,7 +266,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
         </div>
         <Collapse open={!expanded}>
           <div className="mt-1.5 flex w-full flex-col gap-1 pb-1">
-            <span className="flex min-w-0 items-center gap-1.5 text-accent" title="Outbound (upload)">
+            <span className="flex min-w-0 items-center gap-1.5 text-primary" title="Outbound (upload)">
               <VIcon name="upload-speed" size={12} />
               <span className="tabular truncate text-[10px] font-semibold leading-4 text-fg">{speedText(stats.outbound)}</span>
             </span>
@@ -285,7 +285,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
           disabled={busy}
           aria-busy={busy}
           className={cn(
-            'relative flex h-7 w-full items-center justify-center gap-1.5 overflow-hidden rounded-md bg-fg/5 px-3 text-[13px] font-semibold leading-5 text-fg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
+            'relative flex h-7 w-full items-center justify-center gap-1.5 overflow-hidden rounded-[6px] bg-fg/5 px-3 text-[13px] font-semibold leading-5 text-fg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
             busy ? 'cursor-progress' : 'hover:bg-fg/[0.08] active:bg-fg/[0.12]'
           )}
         >
@@ -293,7 +293,7 @@ export function NetworkPanel({ collapsed }: { collapsed: boolean }) {
           {busy && (
             <span
               aria-hidden
-              className="absolute inset-y-0 left-0 bg-accent/25 transition-[width] duration-300 ease-out motion-reduce:transition-none"
+              className="absolute inset-y-0 left-0 bg-primary/25 transition-[width] duration-300 ease-out motion-reduce:transition-none"
               style={{ width: `${fill * 100}%` }}
             />
           )}

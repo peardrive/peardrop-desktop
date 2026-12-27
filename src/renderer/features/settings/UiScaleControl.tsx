@@ -75,7 +75,7 @@ function StepButton({ icon, label, disabled, onPointerDown, onClick, tabIndex }:
       // Mouse presses act on pointerdown (the lifted layer covers the button before the click
       // would land); a keyboard press still arrives as a click with detail 0.
       onClick={(e) => e.detail === 0 && onClick()}
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-fg/[0.07] text-fg transition-colors hover:bg-fg/[0.13] active:bg-fg/20 disabled:opacity-35 disabled:hover:bg-fg/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-fg/[0.07] text-fg transition-colors hover:bg-fg/[0.13] active:bg-fg/20 disabled:opacity-35 disabled:hover:bg-fg/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
     >
       <Icon name={icon} className="h-3 w-3" />
     </button>
@@ -99,26 +99,26 @@ function SizeSlider({ step, railRef, lifted, onRailDown, onButtonDown, onButtonC
         aria-valuetext={percent(whole)}
         onPointerDown={onRailDown}
         onKeyDown={onKeyDown}
-        className="group relative h-8 min-w-0 flex-1 cursor-pointer touch-none rounded-lg px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+        className="group relative h-8 min-w-0 flex-1 cursor-pointer touch-none rounded-md px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
       >
         <div ref={railRef} className="relative h-full">
           <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-fg/15" />
-          <div className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-accent" style={{ width: `${pos}%` }} />
+          <div className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-primary" style={{ width: `${pos}%` }} />
           {Array.from({ length: UI_SCALE_STEP_COUNT }, (_, i) => (
             <span
               key={i}
               aria-hidden
               className={cn(
                 'absolute top-1/2 w-px -translate-x-1/2 rounded-full',
-                i === UI_SCALE_DEFAULT_STEP ? 'mt-1.5 h-2 bg-accent' : 'mt-2 h-1 bg-fg/25'
+                i === UI_SCALE_DEFAULT_STEP ? 'mt-1.5 h-2 bg-primary' : 'mt-2 h-1 bg-fg/25'
               )}
               style={{ left: `${(i / UI_SCALE_MAX_STEP) * 100}%` }}
             />
           ))}
           <div
             className={cn(
-              'absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_1px_4px_rgb(0_0_0/0.45)] ring-4 ring-accent/20 transition-[box-shadow]',
-              lifted ? 'ring-accent/30' : 'group-hover:ring-accent/30'
+              'absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-[0_1px_4px_rgb(0_0_0/0.45)] ring-4 ring-primary/20 transition-[box-shadow]',
+              lifted ? 'ring-primary/30' : 'group-hover:ring-primary/30'
             )}
             style={{ left: `${pos}%` }}
           />
@@ -131,7 +131,7 @@ function SizeSlider({ step, railRef, lifted, onRailDown, onButtonDown, onButtonC
         tabIndex={whole === UI_SCALE_DEFAULT_STEP ? -1 : tabIndex}
         onClick={onReset}
         className={cn(
-          'shrink-0 rounded-md px-1.5 text-[11px] font-semibold text-accent-strong transition-opacity hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
+          'shrink-0 rounded-[6px] px-1.5 text-[11px] font-semibold text-primary-text transition-opacity hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
           whole === UI_SCALE_DEFAULT_STEP && 'pointer-events-none opacity-0'
         )}
       >
@@ -174,7 +174,7 @@ function LiftLayer({ lift, closing, children, onEnter, onLeave, layerRef }: {
     >
       <div
         className={cn(
-          'pointer-events-none absolute inset-0 rounded-xl bg-panel shadow-[0_10px_34px_rgb(0_0_0/0.5)] ring-1 ring-accent/45',
+          'pointer-events-none absolute inset-0 rounded-lg bg-panel shadow-[0_10px_34px_rgb(0_0_0/0.5)] ring-1 ring-primary/45',
           'animate-[pd-lift_140ms_ease-out_both]',
           closing && 'opacity-0 transition-opacity'
         )}

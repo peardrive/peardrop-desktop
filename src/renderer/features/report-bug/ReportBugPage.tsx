@@ -67,7 +67,7 @@ export default function ReportBugPage() {
             maxLength={MAX}
             onChange={(e) => setText(e.target.value)}
             placeholder="Describe what happened…"
-            className="h-40 w-full resize-none rounded-xl border-2 border-line bg-field px-4 py-3 text-[12px] text-fg placeholder:text-subtle focus:border-accent/70 focus:outline-none"
+            className="h-40 w-full resize-none rounded-lg border-2 border-line bg-field px-4 py-3 text-[12px] text-fg placeholder:text-subtle focus:border-primary/70 focus:outline-none"
           />
           <span className="tabular absolute bottom-3 right-4 text-[11px] text-subtle">
             {text.length}/{MAX}

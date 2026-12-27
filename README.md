@@ -110,7 +110,7 @@ Output goes to `dist/`. Each command first compiles the main, preload and render
 ### Checks
 
 ```bash
-npm run verify      # everything CI runs: Pearkit check, typecheck, tests and build
+npm run verify      # everything CI runs: typecheck, tests and build
 npm run typecheck   # TypeScript, main + renderer
 npm test            # vitest (includes an engine round-trip test)
 npm run check       # typecheck + tests only

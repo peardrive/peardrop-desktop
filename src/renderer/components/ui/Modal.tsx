@@ -113,7 +113,7 @@ export function Modal({
             {!title && <div className="flex-1" />}
             {headerExtra}
             {!hideClose && (
-              <IconButton data-close icon="close" label="Close" tone="danger" ringed size="sm" onClick={onClose} className="rounded-lg" />
+              <IconButton data-close icon="close" label="Close" tone="danger" ringed size="sm" onClick={onClose} className="rounded-md" />
             )}
           </div>
         )}

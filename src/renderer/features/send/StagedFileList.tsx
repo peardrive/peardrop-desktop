@@ -34,7 +34,7 @@ export function StagedFileList() {
       </div>
       <ul className="scroll-thin min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
         {files.map((f, i) => (
-          <li key={f.path} className="flex items-center gap-3 rounded-xl bg-fg/[0.04] px-3 py-2">
+          <li key={f.path} className="flex items-center gap-3 rounded-lg bg-fg/[0.04] px-3 py-2">
             {f.type === 'folder' ? <FolderGlyph className="h-8 w-8" /> : <FileTypeIcon name={f.name} className="h-8 w-8" />}
             <div className="min-w-0 flex-1">
               <div className="truncate text-[12px] font-semibold" title={f.path}>

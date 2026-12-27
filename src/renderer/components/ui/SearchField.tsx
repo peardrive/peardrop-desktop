@@ -21,7 +21,7 @@ export function SearchField({ value, onChange, placeholder = 'Search', autoFocus
   return (
     <label
       className={cn(
-        'flex h-[34px] shrink-0 cursor-text items-center gap-1.5 overflow-hidden rounded-[6px] bg-fg/10 px-2 backdrop-blur-[10px] transition-shadow focus-within:ring-1 focus-within:ring-accent/50',
+        'flex h-[34px] shrink-0 cursor-text items-center gap-1.5 overflow-hidden rounded-[6px] bg-fg/10 px-2 backdrop-blur-[10px] transition-shadow focus-within:ring-1 focus-within:ring-primary/50',
         className
       )}
     >

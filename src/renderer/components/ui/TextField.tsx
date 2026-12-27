@@ -17,8 +17,8 @@ export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const STATE_BORDER = {
-  default: 'border-line focus-within:border-accent/70',
-  valid: 'border-accent/70',
+  default: 'border-line focus-within:border-primary/70',
+  valid: 'border-primary/70',
   invalid: 'border-danger/70',
   warning: 'border-warning/70'
 }
@@ -28,7 +28,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   ref
 ) {
   return (
-    <div className={cn('flex h-9 items-center gap-2 rounded-lg border bg-field px-3 transition-colors', STATE_BORDER[state], containerClassName)}>
+    <div className={cn('flex h-9 items-center gap-2 rounded-md border bg-field px-3 transition-colors', STATE_BORDER[state], containerClassName)}>
       {leadingIcon && <Icon name={leadingIcon} className="h-3.5 w-3.5 shrink-0 text-subtle" />}
       <input
         ref={ref}

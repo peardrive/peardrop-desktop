@@ -29,9 +29,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "check": "npm run typecheck && npm test",
-    "verify": "npm run pearkit:check && npm run typecheck && npm test && npm run build",
-    "pearkit:sync": "node scripts/pearkit-sync.mjs",
-    "pearkit:check": "node scripts/pearkit-sync.mjs --check",
+    "verify": "npm run typecheck && npm test && npm run build",
     "changeset": "changeset",
     "release:prepare": "node scripts/release-prepare.mjs"
   },
@@ -52,20 +50,26 @@
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^5.2.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.4.20",
     "clsx": "^2.1.1",
     "cross-env": "^7.0.3",
     "electron": "^45.2.3",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "nativewind": "^4.2.7",
+    "pearkit": "github:peardrive/pearkit#v0.4.0",
     "postcss": "^8.4.49",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-native": "^0.77.3",
+    "react-native-reanimated": "~3.19.5",
+    "react-native-svg": "^15.16.2",
+    "react-native-web": "^0.21.4",
     "tailwind-merge": "^2.5.5",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.6.3",
-    "vite": "^7.3.7",
+    "vite": "^8.4.6",
     "vitest": "^5.1.0",
     "zustand": "^5.0.2"
   },
@@ -73,9 +77,12 @@
     "electron": true,
     "esbuild": true,
     "fsevents": true,
-    "electron-winstaller": true
+    "electron-winstaller": true,
+    "pearkit": true
   },
   "overrides": {
+    "react": "$react",
+    "react-dom": "$react-dom",
     "global-agent": "^4.1.6",
     "minimatch@>=7.0.0 <11.0.1": "^11.0.4"
   }

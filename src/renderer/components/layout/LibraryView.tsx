@@ -53,7 +53,7 @@ export function LibraryView() {
   if (!loaded) {
     return (
       <div className="flex flex-1 items-center justify-center gap-2 py-10 text-[12px] text-muted">
-        <Spinner className="h-4 w-4 text-accent" /> {engine?.phase === 'reloading' ? 'Restarting engine…' : 'Loading your shares…'}
+        <Spinner className="h-4 w-4 text-primary" /> {engine?.phase === 'reloading' ? 'Restarting engine…' : 'Loading your shares…'}
       </div>
     )
   }

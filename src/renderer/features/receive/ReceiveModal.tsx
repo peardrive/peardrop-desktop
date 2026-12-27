@@ -172,9 +172,9 @@ export function ReceiveModal({ onClose, isTop }: { onClose: () => void; isTop: b
           <button
             type="button"
             onClick={() => useUiStore.getState().openModal({ type: 'qr-scanner', onResult: (t) => fromQr(t, 'QR code') })}
-            className="group flex min-h-[180px] flex-1 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-fg/15 bg-fg/[0.03] text-muted transition-colors hover:border-accent/50 hover:bg-accent/[0.06] hover:text-fg"
+            className="group flex min-h-[180px] flex-1 flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-fg/15 bg-fg/[0.03] text-muted transition-colors hover:border-primary/50 hover:bg-primary/[0.06] hover:text-fg"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-fg/10 transition-colors group-hover:bg-accent/15 group-hover:text-accent-strong">
+            <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-fg/10 transition-colors group-hover:bg-primary/15 group-hover:text-primary-text">
               <Icon name="qr" className="h-8 w-8" />
             </span>
             <span className="text-[13px] font-bold text-fg">QR Code Scan</span>

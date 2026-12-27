@@ -1,7 +1,7 @@
 /**
  * Spinner — indeterminate activity indicator that inherits text colour.
  *
- * @example <Spinner className="h-5 w-5 text-accent" />
+ * @example <Spinner className="h-5 w-5 text-primary" />
  */
 import { cn } from '../../lib/cn'
 

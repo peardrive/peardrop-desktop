@@ -28,7 +28,7 @@ function ListSection({ compact }: { compact: boolean }) {
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col px-4 pb-4">
       <ListToolbar compact={compact} />
-      <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-gradient-to-b from-panel from-[10.65%] to-canvas p-4">
+      <div className="flex min-h-0 flex-1 flex-col rounded-lg bg-gradient-to-b from-panel from-[10.65%] to-canvas p-4">
         <SearchField value={search} onChange={setSearch} />
         <div className="scroll-thin -mr-3 mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto pr-3">
           <LibraryView />

@@ -113,7 +113,7 @@ export function NetworkSettings() {
                 {parsed.ok ? (parsed.nodes.length ? `${parsed.nodes.length} node${parsed.nodes.length > 1 ? 's' : ''}` : 'Public DHT') : parsed.error}
               </span>
               <span className="flex gap-3">
-                <button type="button" className="font-bold text-accent-strong hover:underline" onClick={() => setValue(LOCAL_BOOTSTRAP)}>
+                <button type="button" className="font-bold text-primary-text hover:underline" onClick={() => setValue(LOCAL_BOOTSTRAP)}>
                   Use local ({LOCAL_BOOTSTRAP})
                 </button>
                 {value && (

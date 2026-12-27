@@ -4,7 +4,7 @@
  * Three bundles:
  *  - main     (src/main)      Node/Electron main process, CommonJS output
  *  - preload  (src/preload)   contextBridge API, CommonJS output
- *  - renderer (src/renderer)  React + Tailwind UI
+ *  - renderer (src/renderer)  React + Tailwind UI on Pearkit (react-native-web + NativeWind)
  *
  * The P2P engine (src/engine) is TypeScript bundled into main. Its runtime
  * dependencies (hyperswarm, corestore, …) stay external — they ship native
@@ -12,7 +12,7 @@
  */
 import { resolve } from 'node:path'
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
-import react from '@vitejs/plugin-react'
+import { pearkit } from 'pearkit/vite'
 
 const alias = {
   '@engine': resolve(__dirname, 'src/engine'),
@@ -40,10 +40,11 @@ export default defineConfig({
   renderer: {
     root: resolve(__dirname, 'src/renderer'),
     resolve: { alias },
-    plugins: [react()],
+    // Adds the React plugin (JSX through NativeWind), aliases react-native to react-native-web.
+    plugins: [pearkit()],
     build: {
       outDir: 'out/renderer',
-      minify: 'esbuild',
+      minify: true,
       rollupOptions: { input: { index: resolve(__dirname, 'src/renderer/index.html') } }
     }
   }

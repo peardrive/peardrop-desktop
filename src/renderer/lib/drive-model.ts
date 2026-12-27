@@ -9,7 +9,7 @@
 import type { ReceiveTaskPhase } from '@shared/receive'
 import type { DriveFile, DriveRecord } from '@shared/transfer'
 import { categoryOf } from './file-types'
-import { describeShareState, type ShareStateInput, type ShareStateTone } from '../vendor/pearkit/ShareState/shareState'
+import { describeShareState, type ShareStateInput, type ShareStateTone } from 'pearkit'
 
 /**
  * Display status of a card.

@@ -25,9 +25,9 @@ export function SharePill() {
       }}
       className="glass fixed bottom-6 right-6 z-[1050] flex items-center gap-2.5 rounded-full px-4 py-2.5 text-[12px] font-bold shadow-menu animate-slide-up hover:brightness-110"
     >
-      <Spinner className="h-4 w-4 text-accent" />
+      <Spinner className="h-4 w-4 text-primary" />
       <span>Sharing</span>
-      <span className="tabular text-accent-strong">{building.length > 1 ? `${building.length} shares · ${percent}%` : `${percent}%`}</span>
+      <span className="tabular text-primary-text">{building.length > 1 ? `${building.length} shares · ${percent}%` : `${percent}%`}</span>
     </button>
   )
 }

@@ -19,7 +19,7 @@ Closes #
 
 - [ ] Branch is named `<type>/<issue>-<short-name>` and targets **develop**
 - [ ] Changeset added (`npx changeset`) — or label `no-changeset` for repo-only changes (CI, tooling)
-- [ ] `npm run verify` passes (Pearkit check, typecheck, tests, build)
+- [ ] `npm run verify` passes (typecheck, tests, build)
 - [ ] Tested a share → receive roundtrip with the local bootstrapper if the engine or transfer path changed
 - [ ] README / `docs/` updated if user-facing behaviour changed
 - [ ] Breaking changes called out in the changeset with a migration note

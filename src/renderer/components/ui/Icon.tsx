@@ -2,10 +2,10 @@
  * Icon — the app's single SVG icon set.
  *
  * Every glyph is a 24×24 path drawn with `currentColor`, so icons inherit
- * text colour from Tailwind classes (`text-accent`, `text-muted` …) and
+ * text colour from Tailwind classes (`text-primary`, `text-muted` …) and
  * follow the theme automatically.
  *
- * @example <Icon name="arrow-up" className="h-4 w-4 text-accent" />
+ * @example <Icon name="arrow-up" className="h-4 w-4 text-primary" />
  */
 import type { SVGProps } from 'react'
 

@@ -41,7 +41,7 @@ jobs:
         run: npm ci
 
       # One command, the same one contributors run before opening a PR:
-      # Pearkit copy check, typecheck, unit tests (including the DHT roundtrip)
+      # typecheck, unit tests (including the DHT roundtrip)
       # and a full electron-vite build.
       - name: Verify
         run: npm run verify

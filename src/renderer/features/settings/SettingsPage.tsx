@@ -46,8 +46,8 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-2xl pb-10">
       <PageHeader title="Settings" onBack={() => setPage('main')} />
       <div className="px-4">
-        <div className="mt-1 flex items-center gap-3 rounded-xl bg-gradient-to-b from-panel to-panel/60 p-3">
-          {info?.iconDataUrl ? <img src={info.iconDataUrl} alt="" className="h-11 w-11 rounded-xl" /> : <div className="h-11 w-11 rounded-xl bg-accent/20" />}
+        <div className="mt-1 flex items-center gap-3 rounded-lg bg-gradient-to-b from-panel to-panel/60 p-3">
+          {info?.iconDataUrl ? <img src={info.iconDataUrl} alt="" className="h-11 w-11 rounded-lg" /> : <div className="h-11 w-11 rounded-lg bg-primary/20" />}
           <div className="min-w-0 flex-1">
             <div className="text-[15px] font-semibold">{info?.identity.productName ?? 'PearDrop'}</div>
             <div className="text-[11px] text-muted">{info?.identity.description}</div>

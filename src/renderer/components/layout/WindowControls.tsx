@@ -57,7 +57,7 @@ function Dot({ color, glyph, label, onClick, flip }: { color: string; glyph: key
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="no-drag group/dot flex h-3 w-3 shrink-0 items-center justify-center rounded-full transition-[background-color,filter] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 active:brightness-75"
+      className="no-drag group/dot flex h-3 w-3 shrink-0 items-center justify-center rounded-full transition-[background-color,filter] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 active:brightness-75"
       style={{ background: color, boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.18)' }}
     >
       <svg viewBox="0 0 12 12" className={cn('h-3 w-3 opacity-0 transition-opacity group-hover/controls:opacity-100', flip && 'rotate-180')} aria-hidden>

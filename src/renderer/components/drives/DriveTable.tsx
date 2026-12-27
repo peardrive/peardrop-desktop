@@ -64,7 +64,7 @@ const DriveTableRow = memo(function DriveTableRow({ drive, highlighted }: { driv
         e.preventDefault()
         if (!drive.isPlaceholder) menu.openAt({ x: e.clientX, y: e.clientY })
       }}
-      className={cn(COLS, 'relative rounded-lg border-b border-fg/[0.06] px-2 py-1.5 transition-colors hover:bg-fg/[0.04]', highlighted && 'animate-highlight')}
+      className={cn(COLS, 'relative rounded-md border-b border-fg/[0.06] px-2 py-1.5 transition-colors hover:bg-fg/[0.04]', highlighted && 'animate-highlight')}
     >
       <div className="flex min-w-0 items-center gap-3">
         {drive.isPlaceholder ? (

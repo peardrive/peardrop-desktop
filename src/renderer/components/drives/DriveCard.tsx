@@ -62,7 +62,7 @@ export const DriveCard = memo(function DriveCard({ drive, fileCount, highlighted
         if (!busy && !drive.isPlaceholder) menu.openAt({ x: e.clientX, y: e.clientY })
       }}
       className={cn(
-        'group relative flex min-w-0 cursor-default items-center gap-3.5 rounded-card px-2.5 py-2.5 transition-colors',
+        'group relative flex min-w-0 cursor-default items-center gap-3.5 rounded-control px-2.5 py-2.5 transition-colors',
         !busy && 'hover:bg-fg/[0.04]',
         highlighted && 'animate-highlight'
       )}

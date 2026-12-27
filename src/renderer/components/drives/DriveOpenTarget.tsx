@@ -36,7 +36,7 @@ export function DriveOpenTarget({ drive, disabled, decorative, className, childr
       }}
       className={cn(
         'cursor-pointer rounded-[6px] text-left disabled:cursor-default',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
         !decorative && 'hover:underline disabled:hover:no-underline',
         className
       )}

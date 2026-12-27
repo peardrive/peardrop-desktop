@@ -86,7 +86,7 @@ export function Menu({ open, anchor, onClose, items, align = 'end', insideRefs =
       // menu belongs to, which opened the file.
       onClick={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.stopPropagation()}
-      className="no-drag glass fixed z-[1000] rounded-xl p-1 shadow-menu animate-pop-in"
+      className="no-drag glass fixed z-[1000] rounded-lg p-1 shadow-menu animate-pop-in"
       style={{ width, left: pos?.left ?? -9999, top: pos?.top ?? -9999 }}
     >
       {items.map((item, i) => {
@@ -110,14 +110,14 @@ export function Menu({ open, anchor, onClose, items, align = 'end', insideRefs =
               it.onSelect()
             }}
             className={cn(
-              'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] font-semibold transition-colors disabled:opacity-40',
+              'flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] font-semibold transition-colors disabled:opacity-40',
               it.danger ? 'text-danger hover:bg-danger/15' : 'text-fg hover:bg-fg/10'
             )}
           >
             {it.icon && <Icon name={it.icon} className="h-3.5 w-3.5 shrink-0 opacity-80" />}
             <span className="flex-1 truncate">{it.label}</span>
             {it.hint && <span className="text-[11px] text-muted">{it.hint}</span>}
-            {it.checked && <Icon name="check" className="h-3.5 w-3.5 text-accent-strong" />}
+            {it.checked && <Icon name="check" className="h-3.5 w-3.5 text-primary-text" />}
           </button>
         )
       })}

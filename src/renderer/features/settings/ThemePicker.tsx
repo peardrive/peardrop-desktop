@@ -46,8 +46,8 @@ export function ThemePicker() {
             title={theme ? theme.description : 'Pear dark or Paper, following your system appearance.'}
             onClick={() => void update({ appearance: { theme: id } })}
             className={cn(
-              'overflow-hidden rounded-lg border text-left transition-colors',
-              active ? 'border-accent ring-1 ring-accent' : 'border-fg/10 hover:border-fg/30'
+              'overflow-hidden rounded-md border text-left transition-colors',
+              active ? 'border-primary ring-1 ring-primary' : 'border-fg/10 hover:border-fg/30'
             )}
           >
             <div className="flex h-[44px]">
@@ -67,7 +67,7 @@ export function ThemePicker() {
             <div className="flex items-center gap-1.5 px-2 py-1.5 text-[11px] font-semibold">
               {!theme && <Icon name="monitor" className="h-3 w-3 text-muted" />}
               <span className="truncate">{theme ? theme.label : 'System'}</span>
-              {active && <Icon name="check" className="ml-auto h-3 w-3 shrink-0 text-accent-strong" />}
+              {active && <Icon name="check" className="ml-auto h-3 w-3 shrink-0 text-primary-text" />}
             </div>
           </button>
         )

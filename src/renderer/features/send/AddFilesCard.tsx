@@ -21,13 +21,13 @@ export function AddFilesCard({ compact }: { compact?: boolean }) {
       {...bind}
       onClick={() => void pickFiles()}
       className={cn(
-        'flex w-full items-center rounded-xl border-2 border-dashed text-left transition-colors',
+        'flex w-full items-center rounded-lg border-2 border-dashed text-left transition-colors',
         compact ? 'gap-3 px-4 py-3' : 'gap-4 px-4 py-5',
-        isOver ? 'border-accent bg-accent/15' : 'border-accent/30 bg-accent/[0.07] hover:border-accent/60 hover:bg-accent/10'
+        isOver ? 'border-primary bg-primary/15' : 'border-primary/30 bg-primary/[0.07] hover:border-primary/60 hover:bg-primary/10'
       )}
     >
-      <span className={cn('flex shrink-0 items-center justify-center rounded-xl bg-fg/10 text-fg', compact ? 'h-9 w-9' : 'h-11 w-11')}>
-        {loading ? <Spinner className="h-5 w-5 text-accent" /> : <Icon name={compact ? 'plus' : 'folder-outline'} className={compact ? 'h-4 w-4' : 'h-6 w-6'} />}
+      <span className={cn('flex shrink-0 items-center justify-center rounded-lg bg-fg/10 text-fg', compact ? 'h-9 w-9' : 'h-11 w-11')}>
+        {loading ? <Spinner className="h-5 w-5 text-primary" /> : <Icon name={compact ? 'plus' : 'folder-outline'} className={compact ? 'h-4 w-4' : 'h-6 w-6'} />}
       </span>
       <span className="min-w-0">
         <span className={cn('block font-bold text-fg', compact ? 'text-[12px]' : 'text-[15px]')}>{compact ? 'Add more files' : 'Add Files'}</span>

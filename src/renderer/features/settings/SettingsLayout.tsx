@@ -30,7 +30,7 @@ export function SettingsSection({ title, description, children }: { title: strin
     <section className="mt-6 first:mt-1">
       <h2 className="text-[12px] font-semibold text-muted">{title}</h2>
       {description && <p className="mt-0.5 text-[11px] text-subtle">{description}</p>}
-      <div className="mt-2 divide-y divide-fg/[0.07] rounded-xl bg-gradient-to-b from-panel to-panel/60 px-3">{children}</div>
+      <div className="mt-2 divide-y divide-fg/[0.07] rounded-lg bg-gradient-to-b from-panel to-panel/60 px-3">{children}</div>
     </section>
   )
 }
@@ -49,7 +49,7 @@ export function SettingsRow({ icon, label, description, control, onClick, stacke
   const body = (
     <>
       {icon && (
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent-strong">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary-text">
           <Icon name={icon} className="h-3.5 w-3.5" />
         </span>
       )}

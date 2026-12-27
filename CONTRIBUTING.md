@@ -112,7 +112,7 @@ Run the same checks as CI:
 npm run verify
 ```
 
-This command checks the Pearkit copy, typechecks the main and renderer processes, runs the Vitest
+This command typechecks the main and renderer processes, runs the Vitest
 suite (including the local-DHT roundtrip), and performs a full `electron-vite build`. If it passes
 locally, CI should pass as well.
 
@@ -146,7 +146,7 @@ CI runs three jobs on the pull request:
 
 | Job | What it checks |
 | --- | --- |
-| `verify` | Pearkit copy, typecheck, tests, build |
+| `verify` | Typecheck, tests, build |
 | `pr-title` | Title is a valid Conventional Commit with a lowercase subject |
 | `changeset` | A new changeset exists (skipped for `no-changeset` or release pull requests) |
 
@@ -182,8 +182,10 @@ The following boundaries apply:
   `src/main/stores/`, or the engine.
 - **The engine is accessed through `src/engine/backend.ts`.** If a feature does not require
   Hyperdrive-specific behaviour, keep it outside the engine.
-- **Do not edit `src/renderer/vendor/pearkit/` by hand.** It is a copy of a shared Pearkit piece.
-  Change it in Pearkit and run `npm run pearkit:sync`; `npm run pearkit:check` validates the copy.
+- **Pearkit first.** The UI is built from [Pearkit](https://github.com/peardrive/pearkit), installed
+  from its release tag. Use its components and tokens; if one is missing or wrong, change it in
+  Pearkit (issue, branch, pull request there), then move the app to the new release. Do not copy
+  or rebuild a Pearkit piece in the app.
 
 ### A feature, end to end
 
@@ -271,7 +273,7 @@ and is expected; do not merge `main` back into `develop`.
 - `npm run verify` fails locally or in CI.
 - The branch was created from `main` or an outdated `develop`, causing conflicts with current work.
 - It combines a feature with a large unrelated refactor or formatting pass.
-- It edits `src/renderer/vendor/pearkit/` by hand.
+- It copies or rebuilds a Pearkit piece instead of using the package.
 - It changes engine behaviour without a manual share → receive test.
 
 ## Further reading
