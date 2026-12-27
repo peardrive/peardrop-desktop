@@ -9,6 +9,7 @@
  * "Connecting" covers the moments before the first answer: the engine is
  * starting or reloading, or the first DHT ping has not come back yet.
  */
+import type { NetworkState } from 'pearkit'
 import type { EngineStatus, NetworkStats } from '@shared/engine'
 
 export type NetworkLevel = {
@@ -45,4 +46,21 @@ export function networkLevel(engine: EngineStatus | null, stats: NetworkStats): 
   }
 
   return CONNECTING
+}
+
+/**
+ * The level as Pearkit's NetworkStatusCard shows it: one of its three states (which sets the dot and
+ * the colour) and the label in our words. Reachable is online, so it is green like Connected; Starting
+ * is on its way, so it is yellow like Connecting; Not reachable is Pearkit's grey offline.
+ */
+const CARD: Record<NetworkLevel['label'], { state: NetworkState; label: string }> = {
+  Connected: { state: 'connected', label: 'Connected' },
+  Reachable: { state: 'connected', label: 'Reachable' },
+  Connecting: { state: 'connecting', label: 'Connecting…' },
+  Starting: { state: 'connecting', label: 'Starting…' },
+  'Not reachable': { state: 'offline', label: 'Not reachable' }
+}
+
+export function networkCardState(level: NetworkLevel): { state: NetworkState; label: string } {
+  return CARD[level.label]
 }

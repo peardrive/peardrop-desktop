@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_NETWORK_STATS, type EngineStatus, type NetworkStats } from '@shared/engine'
-import { networkLevel } from './network-level'
+import { networkCardState, networkLevel } from './network-level'
 
 function engine(phase: EngineStatus['phase']): EngineStatus {
   return { phase } as EngineStatus
@@ -37,5 +37,30 @@ describe('networkLevel', () => {
 
   it('is Not reachable when the engine failed', () => {
     expect(networkLevel(engine('error'), stats({ reachable: true })).label).toBe('Not reachable')
+  })
+})
+
+describe('networkCardState', () => {
+  const card = (e: EngineStatus | null, patch: Partial<NetworkStats>) => networkCardState(networkLevel(e, stats(patch)))
+
+  it('is green (connected) when a peer is connected, or the DHT answers', () => {
+    expect(card(engine('ready'), { reachable: true, connections: 2 })).toEqual({ state: 'connected', label: 'Connected' })
+    expect(card(engine('ready'), { reachable: true, connections: 0 })).toEqual({ state: 'connected', label: 'Reachable' })
+  })
+
+  it('is yellow (connecting) while starting or waiting for the first DHT answer', () => {
+    expect(card(null, {})).toEqual({ state: 'connecting', label: 'Starting…' })
+    expect(card(engine('starting'), { reachable: null })).toEqual({ state: 'connecting', label: 'Connecting…' })
+  })
+
+  it('is grey (offline) when the DHT does not answer or the engine failed', () => {
+    expect(card(engine('ready'), { reachable: false })).toEqual({ state: 'offline', label: 'Not reachable' })
+    expect(card(engine('error'), { reachable: true })).toEqual({ state: 'offline', label: 'Not reachable' })
+  })
+
+  it('maps every level', () => {
+    for (const label of ['Not reachable', 'Reachable', 'Connected', 'Connecting', 'Starting'] as const) {
+      expect(networkCardState({ label, bars: 0, tone: 'muted' }).state).toMatch(/^(connected|connecting|offline)$/)
+    }
   })
 })
